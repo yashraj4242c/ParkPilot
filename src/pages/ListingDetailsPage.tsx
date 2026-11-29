@@ -111,18 +111,19 @@ export function ListingDetailsPage() {
         endTime: end.toISOString(),
       });
       const data = await apiRequest<{
-        available: boolean;
+        available?: boolean;
+        isAvailable?: boolean;
         reason: string | null;
-        upcomingReservedSlots: ReservedSlot[];
-        checkedAt: string;
+        upcomingReservedSlots?: ReservedSlot[];
+        checkedAt?: string;
       }>(`/api/listings/${id}/availability?${params.toString()}`);
 
       setAvailability({
-        available: data.available,
+        available: Boolean(data.available ?? data.isAvailable),
         reason: data.reason,
-        checkedAt: data.checkedAt,
+        checkedAt: data.checkedAt || new Date().toISOString(),
       });
-      setReservedSlots(data.upcomingReservedSlots);
+      setReservedSlots(data.upcomingReservedSlots ?? []);
     } catch {
       // API unavailable — if this is a fallback listing, mark as available (no known conflicts)
       const fallback = getClientFallbackListing(id!);

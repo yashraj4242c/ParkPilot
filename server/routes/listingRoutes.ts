@@ -389,8 +389,13 @@ router.get(
           listingId: fallback.id,
           startTime: start.toISOString(),
           endTime: end.toISOString(),
+          available: withinHours,
           isAvailable: withinHours,
-          reason: withinHours ? null : "Outside operating hours",
+          reason: withinHours
+            ? null
+            : `Operates ${String(fallback.availableFromHour).padStart(2, "0")}:00 - ${String(fallback.availableToHour).padStart(2, "0")}:00 IST`,
+          upcomingReservedSlots: [],
+          checkedAt: new Date().toISOString(),
           durationMinutes: price.durationMinutes,
           billableHours: Math.ceil(price.durationMinutes / 60),
           pricePerHourPaise: fallback.pricePerHourPaise,

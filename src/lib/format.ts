@@ -93,6 +93,16 @@ export function getDefaultSearchWindow(): {
   start.setMinutes(0, 0, 0);
   start.setHours(start.getHours() + 2);
 
+  // If the default window falls late at night / early morning (22:00–07:59),
+  // shift to 10:00 AM so commercial bays (typically 08:00–23:00) are open by default
+  const startHour = start.getHours();
+  if (startHour >= 21 || startHour < 8) {
+    if (startHour >= 21) {
+      start.setDate(start.getDate() + 1);
+    }
+    start.setHours(10, 0, 0, 0);
+  }
+
   const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
   return {
     startInput: toLocalDateTimeInputValue(start),
