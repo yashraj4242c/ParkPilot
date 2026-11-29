@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { animate, scroll } from "motion";
+import { animate, inView, scroll, stagger } from "motion";
 import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { getDefaultSearchWindow } from "../lib/format";
@@ -96,6 +96,19 @@ export function HomePage() {
             offset: ["start start", "end start"],
           }
         )
+      );
+    }
+
+    const stepsSection = document.querySelector(".how-steps-grid");
+    if (stepsSection) {
+      cleanups.push(
+        inView(stepsSection, () => {
+          animate(
+            ".how-step",
+            { opacity: [0, 1], y: [16, 0] },
+            { duration: 0.45, delay: stagger(0.09), ease: [0.22, 1, 0.36, 1] }
+          );
+        })
       );
     }
 
@@ -270,19 +283,11 @@ export function HomePage() {
             </h2>
           </motion.div>
 
-          <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
-            {STEPS.map((item, idx) => (
-              <motion.div
+          <div className="how-steps-grid mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
+            {STEPS.map((item) => (
+              <div
                 key={item.step}
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{
-                  duration: 0.45,
-                  delay: idx * 0.08,
-                  ease: EASE,
-                }}
-                className="border-t-2 border-line-strong pt-5"
+                className="how-step border-t-2 border-line-strong pt-5 opacity-0"
               >
                 <div className="text-xs font-bold tracking-widest text-accent">
                   {item.step}
@@ -291,7 +296,7 @@ export function HomePage() {
                 <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                   {item.description}
                 </p>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
