@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, Cpu, MapPin, RefreshCw } from "lucide-react";
+import { Calendar, MapPin, RefreshCw } from "lucide-react";
 import { apiRequest } from "../lib/api";
 import { getClientFallbackBookings } from "../lib/clientFallback";
 import { formatInrFromPaise, formatLocalDateTime } from "../lib/format";
@@ -56,18 +56,17 @@ export function BookingsPage() {
   const visible = tab === "upcoming" ? upcoming : past;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 font-mono text-xs">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
         <div>
-          <div className="flex items-center gap-2 text-accent uppercase">
-            <Cpu className="h-4 w-4" />
-            <span>SESSION LEDGER &middot; DRIVER ALLOCATIONS</span>
-          </div>
-          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-ink sm:text-3xl font-sans">
-            My Parking Bookings
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+            Reservations
+          </p>
+          <h1 className="mt-1 font-display text-3xl font-medium tracking-tight text-ink">
+            My trips
           </h1>
-          <p className="mt-1 text-ink-muted">
-            Inspect active session holds, access passes, and transaction refund statuses
+          <p className="mt-1 text-sm text-ink-muted">
+            View upcoming parking reservations, entry instructions, and refund status.
           </p>
         </div>
 
@@ -75,64 +74,66 @@ export function BookingsPage() {
           <button
             type="button"
             onClick={() => void loadBookings()}
-            className="btn-secondary py-2 px-3 text-xs"
+            className="btn-secondary py-2 px-3.5 text-xs"
           >
             <RefreshCw className="h-3.5 w-3.5 text-accent" />
-            <span>SYNC</span>
+            <span>Refresh</span>
           </button>
-          <Link to="/search" className="btn-primary py-2 px-3 text-xs">
-            NEW ALLOCATION
+          <Link to="/search" className="btn-primary py-2 px-4 text-xs">
+            Book parking
           </Link>
         </div>
       </div>
 
-      <div className="mt-6 flex gap-2 border-b border-line font-mono text-xs">
+      <div className="mt-6 flex gap-6 border-b border-line text-sm">
         <button
           type="button"
           onClick={() => setTab("upcoming")}
-          className={`border-b-2 px-4 py-3 font-semibold uppercase tracking-wider transition-colors ${
+          className={`border-b-2 pb-3 font-semibold transition-colors ${
             tab === "upcoming"
-              ? "border-accent text-accent bg-accent-soft/30"
+              ? "border-accent text-accent"
               : "border-transparent text-ink-muted hover:text-ink"
           }`}
         >
-          ACTIVE &amp; SCHEDULED ({upcoming.length})
+          Upcoming ({upcoming.length})
         </button>
         <button
           type="button"
           onClick={() => setTab("past")}
-          className={`border-b-2 px-4 py-3 font-semibold uppercase tracking-wider transition-colors ${
+          className={`border-b-2 pb-3 font-semibold transition-colors ${
             tab === "past"
-              ? "border-accent text-accent bg-accent-soft/30"
+              ? "border-accent text-accent"
               : "border-transparent text-ink-muted hover:text-ink"
           }`}
         >
-          COMPLETED &amp; CANCELLED ({past.length})
+          Past &amp; cancelled ({past.length})
         </button>
       </div>
 
       {error && (
-        <div className="mt-6 rounded border border-red-500/40 bg-red-950/40 p-4 text-red-300">
-          [!] {error}
+        <div className="mt-6 rounded-md border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
+          {error}
         </div>
       )}
 
       {loading ? (
-        <div className="card mt-6 p-8 text-ink-muted">
-          SYNCHRONIZING DRIVER SESSIONS...
+        <div className="card mt-6 p-8 text-sm text-ink-muted">
+          Loading your reservations...
         </div>
       ) : visible.length === 0 ? (
-        <div className="card mt-6 p-12 text-center font-mono">
+        <div className="card mt-6 p-12 text-center">
           <Calendar className="mx-auto h-8 w-8 text-ink-subtle" />
-          <p className="mt-3 text-sm font-semibold text-ink">
-            {tab === "upcoming" ? "ZERO ACTIVE PARKING SESSIONS" : "ZERO ARCHIVED SESSIONS"}
+          <p className="mt-3 text-base font-bold text-ink">
+            {tab === "upcoming" ? "No upcoming reservations" : "No past reservations"}
           </p>
-          <p className="mt-1 text-xs text-ink-muted">
-            {tab === "upcoming" ? "Query the allocation grid to lock your next space." : "Expired and completed sessions will archive here."}
+          <p className="mt-1 text-sm text-ink-muted">
+            {tab === "upcoming"
+              ? "Search for a parking space to reserve your next trip."
+              : "Completed and cancelled bookings will appear here."}
           </p>
           {tab === "upcoming" && (
             <Link to="/search" className="btn-primary mt-5">
-              SEARCH PARKING BAYS
+              Find parking
             </Link>
           )}
         </div>
@@ -141,11 +142,11 @@ export function BookingsPage() {
           {visible.map((booking) => (
             <article
               key={booking.id}
-              className="card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center border-line-strong bg-surface/90"
+              className="card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
             >
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-bold text-accent">
+                  <span className="font-mono text-xs font-semibold text-accent">
                     {booking.reference}
                   </span>
                   <BookingStatusBadge status={booking.status} />
@@ -154,37 +155,37 @@ export function BookingsPage() {
                   )}
                 </div>
 
-                <h2 className="mt-2 text-base font-bold text-ink font-sans">
+                <h2 className="mt-2 text-base font-bold text-ink">
                   {booking.listing.title}
                 </h2>
 
-                <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-muted">
-                  <MapPin className="h-3.5 w-3.5 text-accent" />
+                <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-muted">
+                  <MapPin className="h-3.5 w-3.5 text-ink-subtle" />
                   <span>
                     {booking.listing.area}, {booking.listing.city}
                   </span>
                 </p>
 
-                <p className="mt-1.5 text-xs text-ink-subtle">
-                  ENTRY: {formatLocalDateTime(booking.startTime)} &rarr; EXIT: {formatLocalDateTime(booking.endTime)}
+                <p className="mt-1 text-xs text-ink-subtle">
+                  {formatLocalDateTime(booking.startTime)} &rarr; {formatLocalDateTime(booking.endTime)}
                 </p>
               </div>
 
               <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
-                <div className="font-mono text-lg font-bold text-ink">
+                <div className="text-lg font-bold text-ink">
                   {formatInrFromPaise(booking.totalAmountPaise)}
                 </div>
                 <Link
                   to={`/bookings/${booking.id}`}
                   className={
                     booking.status === "PENDING_PAYMENT"
-                      ? "btn-primary py-2 px-3 text-xs"
-                      : "btn-secondary py-2 px-3 text-xs"
+                      ? "btn-primary py-2 px-4 text-xs"
+                      : "btn-secondary py-2 px-4 text-xs"
                   }
                 >
                   {booking.status === "PENDING_PAYMENT"
-                    ? "COMPLETE CHECKOUT"
-                    : "VIEW TICKET"}
+                    ? "Complete payment"
+                    : "View details"}
                 </Link>
               </div>
             </article>

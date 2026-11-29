@@ -238,14 +238,14 @@ export function OwnerDashboardPage() {
       {/* Console Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6">
         <div>
-          <div className="flex items-center gap-2 font-mono text-xs text-accent uppercase">
+          <div className="flex items-center gap-2 text-sm text-accent uppercase">
             <Cpu className="h-3.5 w-3.5" />
-            <span>OPERATOR MANAGEMENT CONSOLE</span>
+            <span>Host Console</span>
           </div>
           <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-ink sm:text-3xl font-sans">
             Parking Bay Operations
           </h1>
-          <p className="mt-1 text-xs font-mono text-ink-muted">
+          <p className="mt-1 text-xs text-ink-muted">
             Inventory controls, tariff adjustments, and live driver reservations
           </p>
         </div>
@@ -254,7 +254,7 @@ export function OwnerDashboardPage() {
           <button
             type="button"
             onClick={() => void loadData()}
-            className="btn-secondary py-2 px-3 text-xs font-mono"
+            className="btn-secondary py-2 px-3 text-xs"
           >
             <RefreshCw className="h-3.5 w-3.5 text-accent" />
             <span>SYNC</span>
@@ -267,19 +267,19 @@ export function OwnerDashboardPage() {
       </div>
 
       {notice && (
-        <div className="mt-5 rounded-lg border border-emerald-500/40 bg-emerald-950/40 p-3.5 font-mono text-xs text-emerald-300">
+        <div className="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 text-emerald-800">
           [+] {notice}
         </div>
       )}
 
       {error && (
-        <div className="mt-5 rounded-lg border border-red-500/40 bg-red-950/40 p-3.5 font-mono text-xs text-red-300">
+        <div className="mt-5 rounded-lg border border-red-200 bg-red-50 p-3.5 text-red-700">
           [!] {error}
         </div>
       )}
 
       {/* Tabs */}
-      <div className="mt-6 flex gap-2 border-b border-line font-mono text-xs">
+      <div className="mt-6 flex gap-2 border-b border-line text-sm">
         <button
           type="button"
           onClick={() => setTab("listings")}
@@ -305,12 +305,12 @@ export function OwnerDashboardPage() {
       </div>
 
       {loading ? (
-        <div className="card mt-6 p-8 font-mono text-xs text-ink-muted">
-          INITIALIZING OPERATOR CONSOLE...
+        <div className="card mt-6 p-8 text-sm text-ink-muted">
+          Loading your spaces...
         </div>
       ) : tab === "listings" ? (
         listings.length === 0 ? (
-          <div className="card mt-6 p-12 text-center font-mono">
+          <div className="card mt-6 p-12 text-center">
             <p className="text-sm font-semibold text-ink">NO BAYS CURRENTLY REGISTERED</p>
             <p className="mt-1 text-xs text-ink-muted">Deploy a space to begin accepting reservations.</p>
             <button
@@ -335,8 +335,8 @@ export function OwnerDashboardPage() {
                       <span
                         className={`telemetry-pill ${
                           item.isActive && item.isApproved
-                            ? "border-emerald-500/40 bg-emerald-950/40 text-emerald-400"
-                            : "border-slate-600 bg-slate-900 text-slate-400"
+                            ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                            : "border-stone-200 bg-stone-100 text-stone-600"
                         }`}
                       >
                         {!item.isApproved ? "MODERATED" : item.isActive ? "ONLINE" : "PAUSED"}
@@ -345,12 +345,12 @@ export function OwnerDashboardPage() {
                     <h2 className="mt-2 text-base font-bold text-ink font-sans">
                       {item.title}
                     </h2>
-                    <p className="mt-1 font-mono text-xs text-ink-muted">
+                    <p className="mt-1 text-sm text-ink-muted">
                       {item.addressLine}, {item.area}, {item.city}
                     </p>
                   </div>
 
-                  <div className="text-right shrink-0 font-mono">
+                  <div className="text-right shrink-0">
                     <div className="text-lg font-bold text-ink">
                       {formatInrFromPaise(item.pricePerHourPaise)}/hr
                     </div>
@@ -360,7 +360,7 @@ export function OwnerDashboardPage() {
                   </div>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center gap-2 font-mono text-xs">
+                <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
                   <button
                     type="button"
                     onClick={() => openEditModal(item)}
@@ -400,12 +400,12 @@ export function OwnerDashboardPage() {
           </div>
         )
       ) : bookings.length === 0 ? (
-        <div className="card mt-6 p-12 text-center font-mono">
+        <div className="card mt-6 p-12 text-center">
           <p className="text-sm font-semibold text-ink">NO RESERVATION SESSIONS RECORDED</p>
           <p className="mt-1 text-xs text-ink-muted">Driver reservations will appear in real-time.</p>
         </div>
       ) : (
-        <div className="mt-6 space-y-3 font-mono text-xs">
+        <div className="mt-6 space-y-3 text-sm">
           {bookings.map((b) => (
             <div
               key={b.id}
@@ -453,7 +453,7 @@ export function OwnerDashboardPage() {
           aria-modal="true"
         >
           <div className="card my-8 w-full max-w-2xl border-line-strong bg-canvas-panel p-6 shadow-terminal">
-            <div className="flex items-center justify-between border-b border-line pb-4 font-mono">
+            <div className="flex items-center justify-between border-b border-line pb-4">
               <h2 className="text-sm font-bold uppercase text-ink">
                 {editingId ? "MODIFY BAY PARAMETERS" : "DEPLOY NEW PARKING BAY"}
               </h2>
@@ -466,7 +466,7 @@ export function OwnerDashboardPage() {
               </button>
             </div>
 
-            <form onSubmit={handleSaveListing} className="mt-5 space-y-4 font-mono text-xs">
+            <form onSubmit={handleSaveListing} className="mt-5 space-y-4 text-sm">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <label className="mb-1 block text-ink-muted">BAY TITLE</label>
@@ -622,7 +622,7 @@ export function OwnerDashboardPage() {
               </div>
 
               {formError && (
-                <div className="rounded border border-red-500/40 bg-red-950/40 p-3 text-red-300">
+                <div className="rounded border border-red-200 bg-red-50 p-3 text-red-700">
                   [!] {formError}
                 </div>
               )}

@@ -6,9 +6,7 @@ import {
   Car,
   CheckCircle2,
   Clock,
-  Cpu,
   Info,
-  Layers,
   Lock,
   MapPin,
   RefreshCw,
@@ -84,14 +82,17 @@ export function ListingDetailsPage() {
       setReservedSlots(data.upcomingReservedSlots ?? []);
       setPolicy(data.policy);
     } catch {
-      // API unavailable on deployed Vercel without DB — use client-side fallback catalog
       const fallback = getClientFallbackListing(id);
       if (fallback) {
         setListing(fallback);
         setReservedSlots([]);
-        setPolicy({ holdDurationMinutes: 15, freeCancellationHoursBefore: 2, partialRefundPercent: 50 });
+        setPolicy({
+          holdDurationMinutes: 15,
+          freeCancellationHoursBefore: 2,
+          partialRefundPercent: 50,
+        });
       } else {
-        setError("Parking bay telemetry unavailable. Please try again.");
+        setError("Parking space details are currently unavailable.");
       }
     } finally {
       setLoading(false);
@@ -125,23 +126,22 @@ export function ListingDetailsPage() {
       });
       setReservedSlots(data.upcomingReservedSlots ?? []);
     } catch {
-      // API unavailable — if this is a fallback listing, mark as available (no known conflicts)
-      const fallback = getClientFallbackListing(id!);
+      const fallback = getClientFallbackListing(id);
       if (fallback) {
-        const start = new Date(startInput);
-        const end = new Date(endInput);
         const withinHours =
           start.getHours() >= fallback.availableFromHour &&
           end.getHours() <= fallback.availableToHour;
         setAvailability({
           available: withinHours,
-          reason: withinHours ? null : `Operates ${fallback.availableFromHour}:00–${fallback.availableToHour}:00`,
+          reason: withinHours
+            ? null
+            : `Open ${String(fallback.availableFromHour).padStart(2, "0")}:00 – ${String(fallback.availableToHour).padStart(2, "0")}:00 IST`,
           checkedAt: new Date().toISOString(),
         });
       } else {
         setAvailability({
           available: false,
-          reason: "Could not verify availability — please try again.",
+          reason: "Could not verify availability. Please try again.",
           checkedAt: new Date().toISOString(),
         });
       }
@@ -158,7 +158,6 @@ export function ListingDetailsPage() {
     void checkAvailability();
   }, [checkAvailability]);
 
-  // Live polling every 10 seconds
   useEffect(() => {
     const timer = window.setInterval(() => {
       void checkAvailability();
@@ -218,8 +217,8 @@ export function ListingDetailsPage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="card border-line/60 p-8 font-mono text-xs text-ink-muted">
-          INITIALIZING BAY TELEMETRY...
+        <div className="card p-8 text-sm text-ink-muted">
+          Loading parking space details...
         </div>
       </div>
     );
@@ -228,13 +227,13 @@ export function ListingDetailsPage() {
   if (!listing) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-        <div className="card p-8 text-center border-red-500/40">
-          <h1 className="font-mono text-lg font-bold text-red-400">NODE NOT FOUND</h1>
-          <p className="mt-2 text-xs font-mono text-ink-muted">
-            {error || "The requested parking space record is not available."}
+        <div className="card p-8 text-center">
+          <h1 className="text-lg font-bold text-ink">Parking space not found</h1>
+          <p className="mt-2 text-sm text-ink-muted">
+            {error || "The requested parking space could not be found."}
           </p>
           <Link to="/search" className="btn-secondary mt-5">
-            RETURN TO SEARCH
+            Back to search
           </Link>
         </div>
       </div>
@@ -245,34 +244,28 @@ export function ListingDetailsPage() {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <Link
         to="/search"
-        className="inline-flex items-center gap-2 font-mono text-xs text-ink-muted hover:text-accent transition-colors"
+        className="inline-flex items-center gap-2 text-sm font-medium text-ink-muted hover:text-ink transition-colors"
       >
         <ArrowLeft className="h-4 w-4" />
-        <span>BACK TO ALLOCATION GRID</span>
+        <span>Back to search results</span>
       </Link>
 
       <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* Left: Listing & Technical Details */}
+        {/* Left: Space Details */}
         <div className="space-y-6 lg:col-span-7">
-          <div className="card border-line-strong p-6 sm:p-8 bg-surface/90">
+          <div className="card p-6 sm:p-8">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="telemetry-pill bg-canvas text-accent border-accent/30">
-                <Layers className="h-3 w-3" />
+              <span className="text-xs font-semibold uppercase tracking-wider text-accent">
                 {parkingTypeLabel(listing.parkingType)}
               </span>
-              {listing.isSample && (
-                <span className="telemetry-pill bg-canvas text-ink-subtle">
-                  SIMULATION NODE
-                </span>
-              )}
               {(!listing.isActive || !listing.isApproved) && (
-                <span className="telemetry-pill border-amber-500/40 bg-amber-950/40 text-amber-300">
-                  OFFLINE / SUSPENDED
+                <span className="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">
+                  Unavailable
                 </span>
               )}
             </div>
 
-            <h1 className="mt-4 text-2xl font-bold tracking-tight text-ink sm:text-3xl font-sans">
+            <h1 className="mt-2 font-display text-3xl font-medium tracking-tight text-ink">
               {listing.title}
             </h1>
 
@@ -280,58 +273,55 @@ export function ListingDetailsPage() {
               {listing.description}
             </p>
 
-            {/* Tactical Location Box */}
-            <div className="mt-6 rounded-xl border border-line bg-canvas-card/80 p-4 font-mono">
+            <div className="mt-6 rounded-lg border border-line bg-canvas p-4">
               <div className="flex items-start gap-3">
-                <div className="rounded-lg border border-accent/30 bg-accent/10 p-2 text-accent">
-                  <MapPin className="h-4 w-4" />
-                </div>
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                 <div>
-                  <div className="text-[10px] uppercase tracking-wider text-ink-subtle font-semibold">
-                    PHYSICAL GEO-COORDINATES &amp; ACCESS ADDRESS
+                  <div className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">
+                    Location
                   </div>
-                  <div className="mt-1 text-sm font-semibold text-ink">
+                  <div className="mt-0.5 text-sm font-semibold text-ink">
                     {listing.addressLine}
                   </div>
                   <div className="text-xs text-ink-muted">
-                    {listing.area}, {listing.city} {listing.postalCode ? ` - ${listing.postalCode}` : ""}
+                    {listing.area}, {listing.city}
+                    {listing.postalCode ? ` - ${listing.postalCode}` : ""}
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Technical Spec Matrix */}
-            <dl className="mt-6 grid grid-cols-1 gap-4 border-t border-line/60 pt-6 sm:grid-cols-2 font-mono text-xs">
-              <div className="rounded border border-line/50 bg-canvas/40 p-3">
-                <dt className="flex items-center gap-1.5 text-ink-subtle">
+            <dl className="mt-6 grid grid-cols-1 gap-4 border-t border-line pt-6 sm:grid-cols-2 text-sm">
+              <div className="rounded-lg border border-line bg-canvas p-3.5">
+                <dt className="flex items-center gap-1.5 text-xs font-semibold text-ink-subtle">
                   <Clock className="h-3.5 w-3.5 text-accent" />
-                  <span>OPERATING WINDOW</span>
+                  <span>Operating hours</span>
                 </dt>
-                <dd className="mt-1.5 font-bold text-ink">
+                <dd className="mt-1 font-semibold text-ink">
                   {formatOperatingHours(listing.availableFromHour, listing.availableToHour)}
                 </dd>
               </div>
 
-              <div className="rounded border border-line/50 bg-canvas/40 p-3">
-                <dt className="flex items-center gap-1.5 text-ink-subtle">
-                  <Car className="h-3.5 w-3.5 text-emerald-400" />
-                  <span>COMPATIBLE VEHICLES</span>
+              <div className="rounded-lg border border-line bg-canvas p-3.5">
+                <dt className="flex items-center gap-1.5 text-xs font-semibold text-ink-subtle">
+                  <Car className="h-3.5 w-3.5 text-accent" />
+                  <span>Vehicle compatibility</span>
                 </dt>
-                <dd className="mt-1.5 font-bold text-ink">
+                <dd className="mt-1 font-semibold text-ink">
                   {listing.vehicleCompatibility || "Standard passenger vehicles"}
                 </dd>
               </div>
             </dl>
 
             {listing.instructions && (
-              <div className="mt-6 rounded-xl border border-accent/30 bg-accent-soft/40 p-4">
+              <div className="mt-6 rounded-lg border border-line bg-accent-soft p-4">
                 <div className="flex items-start gap-3">
-                  <Info className="h-4 w-4 text-accent mt-0.5 shrink-0" />
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                   <div>
-                    <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
-                      HOST ACCESS DIRECTIVES
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-accent">
+                      Arrival instructions
                     </h2>
-                    <p className="mt-1 text-xs text-ink leading-relaxed">
+                    <p className="mt-1 text-sm leading-relaxed text-ink">
                       {listing.instructions}
                     </p>
                   </div>
@@ -340,50 +330,47 @@ export function ListingDetailsPage() {
             )}
           </div>
 
-          {/* Reserved Slot Schedule Ledger */}
-          <div className="card border-line-strong p-6 bg-surface/90">
-            <div className="flex items-center justify-between border-b border-line/60 pb-3">
-              <div className="flex items-center gap-2">
-                <Cpu className="h-4 w-4 text-accent" />
-                <h2 className="font-mono text-xs font-semibold text-ink uppercase tracking-wider">
-                  BAY TIME-WINDOW LEDGER
-                </h2>
-              </div>
+          {/* Upcoming Reservations */}
+          <div className="card p-6">
+            <div className="flex items-center justify-between border-b border-line pb-3">
+              <h2 className="text-sm font-bold text-ink">
+                Upcoming reservations
+              </h2>
               <button
                 type="button"
                 onClick={() => void checkAvailability()}
-                className="flex items-center gap-1 text-[11px] font-mono text-ink-muted hover:text-accent"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-ink"
               >
-                <RefreshCw className={`h-3 w-3 ${checkingSlot ? "animate-spin" : ""}`} />
-                <span>SYNC</span>
+                <RefreshCw className={`h-3.5 w-3.5 ${checkingSlot ? "animate-spin" : ""}`} />
+                <span>Refresh</span>
               </button>
             </div>
-            <p className="mt-2 text-xs font-mono text-ink-muted">
-              Database locks out overlapping time ranges. Adjacent bookings (one ends as next begins) are permitted.
+            <p className="mt-2 text-xs text-ink-muted">
+              Overlapping bookings are automatically blocked. Back-to-back reservations are permitted.
             </p>
 
             {reservedSlots.length === 0 ? (
-              <div className="mt-4 rounded border border-line/40 bg-canvas/60 p-3.5 font-mono text-xs text-emerald-400">
-                [+] ZERO UPCOMING RESERVATIONS &middot; 100% SLOT CAPACITY OPEN
+              <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-medium text-emerald-800">
+                No upcoming reservations — all operating hours are open.
               </div>
             ) : (
-              <ul className="mt-4 space-y-2 font-mono">
+              <ul className="mt-4 space-y-2">
                 {reservedSlots.map((slot, idx) => (
                   <li
                     key={`${slot.startTime}-${idx}`}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded border border-line bg-canvas px-3 py-2 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-canvas px-3 py-2 text-xs"
                   >
-                    <span className="text-ink">
+                    <span className="font-medium text-ink">
                       {formatLocalDateTime(slot.startTime)} &rarr; {formatLocalDateTime(slot.endTime)}
                     </span>
                     <span
-                      className={`text-[10px] font-semibold uppercase px-2 py-0.5 rounded border ${
+                      className={`rounded px-2 py-0.5 text-[11px] font-semibold ${
                         slot.status === "PENDING_PAYMENT"
-                          ? "border-amber-500/40 bg-amber-950/40 text-amber-300"
-                          : "border-emerald-500/40 bg-emerald-950/40 text-emerald-400"
+                          ? "bg-amber-100 text-amber-800"
+                          : "bg-emerald-100 text-emerald-800"
                       }`}
                     >
-                      {slot.status === "PENDING_PAYMENT" ? "TEMPORARY HOLD" : "CONFIRMED"}
+                      {slot.status === "PENDING_PAYMENT" ? "On hold" : "Confirmed"}
                     </span>
                   </li>
                 ))}
@@ -392,33 +379,33 @@ export function ListingDetailsPage() {
           </div>
 
           {policy && (
-            <div className="card border-line/60 p-6 font-mono text-xs">
-              <div className="flex items-center gap-2 text-accent font-semibold uppercase tracking-wider">
-                <ShieldCheck className="h-4 w-4" />
-                <span>REFUND &amp; CANCELLATION PROTOCOL</span>
+            <div className="card p-6 text-xs">
+              <div className="flex items-center gap-2 font-bold text-ink">
+                <ShieldCheck className="h-4 w-4 text-accent" />
+                <span>Cancellation policy</span>
               </div>
-              <ul className="mt-3 space-y-1.5 text-ink-muted">
-                <li>&bull; Unpaid holds release automatically after {policy.holdDurationMinutes} minutes.</li>
-                <li>&bull; 100% refund confirmed if cancelled &ge; {policy.freeCancellationHoursBefore}h before arrival.</li>
-                <li>&bull; {policy.partialRefundPercent}% refund if cancelled inside {policy.freeCancellationHoursBefore}h of arrival.</li>
-                <li>&bull; Zero refund once scheduled entry timestamp has passed.</li>
+              <ul className="mt-3 space-y-1.5 text-sm text-ink-muted">
+                <li>Unpaid holds release automatically after {policy.holdDurationMinutes} minutes.</li>
+                <li>100% refund if cancelled {policy.freeCancellationHoursBefore}h or more before arrival.</li>
+                <li>{policy.partialRefundPercent}% refund if cancelled within {policy.freeCancellationHoursBefore}h of arrival.</li>
+                <li>No refund after the scheduled arrival time has passed.</li>
               </ul>
             </div>
           )}
         </div>
 
-        {/* Right: Booking Action Terminal */}
+        {/* Right: Booking Card */}
         <div className="lg:col-span-5">
-          <div className="card sticky top-24 border-line-strong bg-canvas-panel/95 p-6 shadow-terminal">
-            <div className="flex items-baseline justify-between border-b border-line pb-4 font-mono">
+          <div className="card sticky top-24 p-6">
+            <div className="flex items-baseline justify-between border-b border-line pb-4">
               <div>
-                <span className="text-3xl font-extrabold text-ink font-sans">
+                <span className="text-2xl font-bold text-ink">
                   {formatInrFromPaise(listing.pricePerHourPaise)}
                 </span>
-                <span className="text-xs text-ink-muted"> / HOUR</span>
+                <span className="text-xs text-ink-muted"> / hour</span>
               </div>
-              <span className="text-[11px] text-accent uppercase">
-                HOST: {listing.ownerName || "VERIFIED"}
+              <span className="text-xs font-medium text-ink-subtle">
+                Hosted by {listing.ownerName || "Verified Host"}
               </span>
             </div>
 
@@ -426,9 +413,9 @@ export function ListingDetailsPage() {
               <div>
                 <label
                   htmlFor="book-start"
-                  className="mb-1.5 block font-mono text-xs font-medium text-ink-muted"
+                  className="mb-1.5 block text-xs font-semibold text-ink-muted"
                 >
-                  ENTRY TIMESTAMP
+                  Arrival
                 </label>
                 <input
                   id="book-start"
@@ -443,9 +430,9 @@ export function ListingDetailsPage() {
               <div>
                 <label
                   htmlFor="book-end"
-                  className="mb-1.5 block font-mono text-xs font-medium text-ink-muted"
+                  className="mb-1.5 block text-xs font-semibold text-ink-muted"
                 >
-                  EXIT TIMESTAMP
+                  Departure
                 </label>
                 <input
                   id="book-end"
@@ -460,9 +447,9 @@ export function ListingDetailsPage() {
               <div>
                 <label
                   htmlFor="vehicle-number"
-                  className="mb-1.5 block font-mono text-xs font-medium text-ink-muted"
+                  className="mb-1.5 block text-xs font-semibold text-ink-muted"
                 >
-                  VEHICLE REGISTRATION NUMBER (OPTIONAL)
+                  Vehicle registration (optional)
                 </label>
                 <input
                   id="vehicle-number"
@@ -478,9 +465,9 @@ export function ListingDetailsPage() {
               <div>
                 <label
                   htmlFor="booking-notes"
-                  className="mb-1.5 block font-mono text-xs font-medium text-ink-muted"
+                  className="mb-1.5 block text-xs font-semibold text-ink-muted"
                 >
-                  ACCESS NOTE FOR HOST (OPTIONAL)
+                  Note for host (optional)
                 </label>
                 <textarea
                   id="booking-notes"
@@ -493,72 +480,74 @@ export function ListingDetailsPage() {
                 />
               </div>
 
-              {/* Live availability telemetry alert */}
               {availability && (
                 <div
-                  className={`rounded-lg border p-3.5 font-mono text-xs ${
+                  className={`rounded-lg border p-3.5 text-xs ${
                     availability.available
-                      ? "border-emerald-500/40 bg-emerald-950/40 text-emerald-300"
-                      : "border-amber-500/40 bg-amber-950/40 text-amber-300"
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                      : "border-amber-200 bg-amber-50 text-amber-900"
                   }`}
                 >
                   <div className="flex items-start gap-2">
                     {availability.available ? (
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
                     ) : (
-                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
                     )}
                     <div>
-                      <div className="font-semibold uppercase">
+                      <div className="font-semibold">
                         {availability.available
-                          ? "SLOT VERIFIED & AVAILABLE"
-                          : "LOCK CONFLICT DETECTED"}
+                          ? "Available for your selected time"
+                          : "Unavailable for selected time"}
                       </div>
                       {availability.reason && (
-                        <div className="mt-0.5 text-[11px] opacity-90">{availability.reason}</div>
+                        <div className="mt-0.5 opacity-90">{availability.reason}</div>
                       )}
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* Tariff calculation breakdown */}
               {estimate && (
-                <div className="space-y-2 rounded-lg border border-line bg-canvas p-4 font-mono text-xs">
+                <div className="space-y-2 rounded-lg border border-line bg-canvas p-4 text-sm">
                   <div className="flex justify-between text-ink-muted">
-                    <span>DURATION</span>
-                    <span className="text-ink font-semibold">{formatDuration(estimate.durationMinutes)}</span>
+                    <span>Duration</span>
+                    <span className="font-semibold text-ink">
+                      {formatDuration(estimate.durationMinutes)}
+                    </span>
                   </div>
-                  <div className="flex justify-between border-t border-line/60 pt-2 font-bold text-sm text-ink">
-                    <span>TOTAL TARIFF</span>
-                    <span className="text-accent">{formatInrFromPaise(estimate.totalAmountPaise)}</span>
+                  <div className="flex justify-between border-t border-line pt-2 font-bold text-ink">
+                    <span>Total</span>
+                    <span className="text-accent">
+                      {formatInrFromPaise(estimate.totalAmountPaise)}
+                    </span>
                   </div>
                 </div>
               )}
 
               {error && (
-                <div className="rounded-lg border border-red-500/40 bg-red-950/40 p-3 font-mono text-xs text-red-300">
-                  [!] ERROR: {error}
+                <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700">
+                  {error}
                 </div>
               )}
 
               <button
                 type="submit"
                 disabled={submitting || checkingSlot || !availability?.available || !estimate}
-                className="btn-primary w-full py-3.5"
+                className="btn-primary w-full py-3"
               >
                 <Lock className="h-4 w-4" />
                 <span>
                   {submitting
-                    ? "EXECUTING DATABASE LOCK..."
+                    ? "Reserving..."
                     : user
-                      ? "ENGAGE RESERVATION HOLD"
-                      : "AUTHENTICATE TO RESERVE"}
+                      ? "Reserve parking spot"
+                      : "Sign in to reserve"}
                 </span>
               </button>
 
-              <p className="text-center font-mono text-[11px] text-ink-subtle">
-                Tariff and concurrency lock validated atomically by backend.
+              <p className="text-center text-xs text-ink-subtle">
+                Your space is held for 15 minutes during checkout.
               </p>
             </form>
           </div>

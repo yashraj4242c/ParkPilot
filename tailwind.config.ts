@@ -5,50 +5,53 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Sunlit Aurora UI canvas & glass surfaces
+        // Warm ivory & refined editorial palette
         canvas: {
-          DEFAULT: "#FAFBFD",
-          subtle: "#F1F5F9",
+          DEFAULT: "#F7F5F0",
+          subtle: "#EFECE5",
           panel: "#FFFFFF",
-          card: "#F8FAFC",
+          card: "#FBF9F5",
         },
         surface: {
           DEFAULT: "#FFFFFF",
-          hover: "#F8FAFC",
-          border: "#E2E8F0",
-          muted: "#F1F5F9",
+          hover: "#F7F5F0",
+          border: "#E4E0D8",
+          muted: "#EFECE5",
         },
-        // Vibrant travel & aurora accents
+        // Restrained deep forest green primary accent
         accent: {
-          DEFAULT: "#0284C7",
-          glow: "#38BDF8",
-          hover: "#0369A1",
-          soft: "rgba(14, 165, 233, 0.10)",
-          teal: "#0D9488",
-          emerald: "#10B981",
-          coral: "#FF5A5F",
-          amber: "#F59E0B",
-          violet: "#7C3AED",
+          DEFAULT: "#1B4332",
+          glow: "#2D6A4F",
+          hover: "#143326",
+          soft: "#EBF2EE",
+          teal: "#1B4332",
+          emerald: "#2D6A4F",
         },
-        // High-contrast editorial ink
+        // Deep charcoal & warm neutral ink
         ink: {
-          DEFAULT: "#0F172A",
-          muted: "#475569",
-          subtle: "#64748B",
-          faint: "#94A3B8",
+          DEFAULT: "#181A1F",
+          muted: "#525760",
+          subtle: "#7B808A",
+          faint: "#A0A5AE",
           inverted: "#FFFFFF",
         },
         line: {
-          subtle: "#F1F5F9",
-          DEFAULT: "#E2E8F0",
-          strong: "#CBD5E1",
-          glow: "rgba(14, 165, 233, 0.25)",
+          subtle: "#EDEAE2",
+          DEFAULT: "#E4E0D8",
+          strong: "#CBC6BC",
+          glow: "rgba(27, 67, 50, 0.2)",
         },
       },
       fontFamily: {
+        display: [
+          "Newsreader",
+          "Georgia",
+          "Cambria",
+          "Times New Roman",
+          "serif",
+        ],
         sans: [
           "Plus Jakarta Sans",
-          "Inter",
           "-apple-system",
           "BlinkMacSystemFont",
           "Segoe UI",
@@ -56,7 +59,6 @@ export default {
           "sans-serif",
         ],
         mono: [
-          "JetBrains Mono",
           "ui-monospace",
           "SFMono-Regular",
           "Menlo",
@@ -64,14 +66,10 @@ export default {
         ],
       },
       boxShadow: {
-        hud: "0 12px 32px -8px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04)",
-        terminal: "0 20px 50px -12px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(226, 232, 240, 0.8)",
-        card: "0 4px 20px -4px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.03)",
-        glow: "0 8px 24px -4px rgba(2, 132, 199, 0.28)",
-      },
-      backgroundImage: {
-        "grid-pattern": "radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px)",
-        "radar-radial": "radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.12) 0%, transparent 60%)",
+        hud: "0 8px 24px -6px rgba(24, 26, 31, 0.08), 0 1px 3px rgba(24, 26, 31, 0.04)",
+        terminal: "0 14px 36px -12px rgba(24, 26, 31, 0.10), 0 0 0 1px #E4E0D8",
+        card: "0 2px 10px -2px rgba(24, 26, 31, 0.05)",
+        glow: "0 2px 8px rgba(27, 67, 50, 0.16)",
       },
     },
   },

@@ -1,36 +1,23 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import {
-  Activity,
-  ArrowRight,
-  Clock,
-  Compass,
-  Filter,
-  Layers,
-  MapPin,
-  RefreshCw,
-  Search,
-  SlidersHorizontal,
-} from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { RefreshCw, SlidersHorizontal } from "lucide-react";
 import { apiRequest } from "../lib/api";
 import {
-  formatDuration,
-  formatInrFromPaise,
-  formatOperatingHours,
   getDefaultSearchWindow,
-  parkingTypeLabel,
   toLocalDateTimeInputValue,
 } from "../lib/format";
 import type { ParkingListing, ParkingType } from "../types";
 import { searchClientFallbackListings } from "../lib/clientFallback";
+import { SearchPanel } from "../components/SearchPanel";
+import { ListingCard } from "../components/ListingCard";
 
 const PARKING_TYPES: Array<{ value: "" | ParkingType; label: string }> = [
-  { value: "", label: "ALL BAY TYPES" },
-  { value: "COVERED", label: "COVERED BASEMENT" },
-  { value: "OPEN_LOT", label: "OPEN COMMERCIAL LOT" },
-  { value: "GARAGE", label: "ENCLOSED GARAGE" },
-  { value: "DRIVEWAY", label: "PRIVATE DRIVEWAY" },
-  { value: "VALET", label: "ASSISTED VALET" },
+  { value: "", label: "All parking types" },
+  { value: "COVERED", label: "Covered basement" },
+  { value: "OPEN_LOT", label: "Open commercial lot" },
+  { value: "GARAGE", label: "Enclosed garage" },
+  { value: "DRIVEWAY", label: "Private driveway" },
+  { value: "VALET", label: "Assisted valet" },
 ];
 
 export function SearchPage() {
@@ -110,7 +97,6 @@ export function SearchPage() {
           setListings(data.listings);
           setLastUpdated(data.checkedAt);
         } else {
-          // If server returned 0 results, check client fallback catalog
           const fallback = searchClientFallbackListings({
             q: queryText.trim(),
             start,
@@ -124,7 +110,6 @@ export function SearchPage() {
           setLastUpdated(new Date().toISOString());
         }
       } catch {
-        // Resilient fallback: If API fails, serve client-side parking spaces
         const fallback = searchClientFallbackListings({
           q: queryText.trim(),
           start,
@@ -157,7 +142,6 @@ export function SearchPage() {
     void fetchListings(false);
   }, [fetchListings]);
 
-  // Near-live availability polling every 12 seconds
   useEffect(() => {
     const timer = window.setInterval(() => {
       void fetchListings(true);
@@ -199,18 +183,17 @@ export function SearchPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      {/* Top telemetry control panel */}
       <div className="flex flex-col justify-between gap-4 border-b border-line pb-6 sm:flex-row sm:items-end">
         <div>
-          <div className="flex items-center gap-2 font-mono text-xs text-accent uppercase">
-            <Activity className="h-3.5 w-3.5 animate-pulse" />
-            <span>GRID MONITOR &middot; ACTIVE SECTOR TELEMETRY</span>
-          </div>
-          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-ink sm:text-3xl font-sans">
-            Parking Bay Allocation Grid
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+            Available Parking
+          </p>
+          <h1 className="mt-1 font-display text-3xl font-medium tracking-tight text-ink">
+            {queryText.trim() ? `Parking near ${queryText.trim()}` : "All parking spaces"}
           </h1>
-          <p className="mt-1 font-mono text-xs text-ink-muted">
-            Tracking {listings.length} node{listings.length === 1 ? "" : "s"} &middot; {availableCount} slot{availableCount === 1 ? "" : "s"} ready for instant reservation
+          <p className="mt-1 text-sm text-ink-muted">
+            {listings.length} space{listings.length === 1 ? "" : "s"} found &middot;{" "}
+            {availableCount} available for your selected window
           </p>
         </div>
 
@@ -218,183 +201,116 @@ export function SearchPage() {
           type="button"
           onClick={() => void fetchListings(true)}
           disabled={refreshing}
-          className="btn-secondary self-start py-2 px-3 text-xs font-mono sm:self-auto"
+          className="btn-secondary self-start py-2 px-3.5 text-xs sm:self-auto"
         >
           <RefreshCw
             className={`h-3.5 w-3.5 text-accent ${refreshing ? "animate-spin" : ""}`}
           />
           <span>
             {lastUpdated
-              ? `SYNCED: ${new Date(lastUpdated).toLocaleTimeString([], {
+              ? `Updated ${new Date(lastUpdated).toLocaleTimeString([], {
                   hour: "2-digit",
                   minute: "2-digit",
-                  second: "2-digit",
                 })}`
-              : "POLL TELEMETRY"}
+              : "Refresh"}
           </span>
         </button>
       </div>
 
-      {/* High-Tech Query Terminal */}
-      <form onSubmit={handleApplySearch} className="card mt-6 border-line-strong bg-canvas-panel/95 p-5 shadow-terminal">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
-          <div className="md:col-span-4">
-            <label
-              htmlFor="search-q"
-              className="mb-1.5 flex items-center gap-1.5 font-mono text-xs font-medium text-ink-muted"
-            >
-              <Compass className="h-3.5 w-3.5 text-accent" />
-              <span>SECTOR OR KEYWORD</span>
-            </label>
-            <div className="relative">
-              <MapPin className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-accent" />
-              <input
-                id="search-q"
-                type="text"
-                value={queryText}
-                onChange={(e) => setQueryText(e.target.value)}
-                placeholder="Indiranagar, Bandra, Connaught Place..."
-                className="input-field pl-10"
-              />
-            </div>
-          </div>
+      <div className="mt-6">
+        <SearchPanel
+          location={queryText}
+          onLocationChange={setQueryText}
+          startTime={startInput}
+          onStartTimeChange={setStartInput}
+          endTime={endInput}
+          onEndTimeChange={setEndInput}
+          onSubmit={handleApplySearch}
+          error={error}
+          submitLabel="Search"
+        />
+      </div>
 
-          <div className="md:col-span-3">
-            <label
-              htmlFor="search-start"
-              className="mb-1.5 flex items-center gap-1.5 font-mono text-xs font-medium text-ink-muted"
-            >
-              <Clock className="h-3.5 w-3.5 text-emerald-400" />
-              <span>ARRIVAL WINDOW</span>
-            </label>
-            <input
-              id="search-start"
-              type="datetime-local"
-              value={startInput}
-              onChange={(e) => setStartInput(e.target.value)}
-              className="input-field"
-              required
-            />
-          </div>
-
-          <div className="md:col-span-3">
-            <label
-              htmlFor="search-end"
-              className="mb-1.5 flex items-center gap-1.5 font-mono text-xs font-medium text-ink-muted"
-            >
-              <Clock className="h-3.5 w-3.5 text-red-400" />
-              <span>DEPARTURE WINDOW</span>
-            </label>
-            <input
-              id="search-end"
-              type="datetime-local"
-              value={endInput}
-              onChange={(e) => setEndInput(e.target.value)}
-              className="input-field"
-              required
-            />
-          </div>
-
-          <div className="flex items-end md:col-span-2">
-            <button type="submit" className="btn-primary w-full py-2.5">
-              <Search className="h-4 w-4" />
-              <span>QUERY</span>
-            </button>
-          </div>
+      {/* Filter bar */}
+      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-white px-4 py-3 text-xs">
+        <div className="flex items-center gap-1.5 font-semibold text-ink-muted">
+          <SlidersHorizontal className="h-3.5 w-3.5 text-accent" />
+          <span>Filters:</span>
         </div>
 
-        {/* Telemetry Filter Sub-bar */}
-        <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line/60 pt-4 font-mono text-xs">
-          <div className="flex items-center gap-1.5 text-ink-subtle">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-accent" />
-            <span>FILTERS:</span>
-          </div>
+        <select
+          aria-label="Filter by parking type"
+          value={parkingType}
+          onChange={(e) => setParkingType(e.target.value as "" | ParkingType)}
+          className="rounded-md border border-line bg-canvas-card px-2.5 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none"
+        >
+          {PARKING_TYPES.map((t) => (
+            <option key={t.label} value={t.value}>
+              {t.label}
+            </option>
+          ))}
+        </select>
 
+        <div className="flex items-center gap-1.5 rounded-md border border-line bg-canvas-card px-2.5 py-1">
+          <span className="text-ink-subtle">Max rate:</span>
+          <span className="font-semibold text-ink">₹</span>
+          <input
+            aria-label="Maximum hourly price in INR"
+            type="number"
+            min="10"
+            step="10"
+            value={maxPriceInr}
+            onChange={(e) => setMaxPriceInr(e.target.value)}
+            placeholder="Any"
+            className="w-14 bg-transparent text-xs font-medium text-ink focus:outline-none"
+          />
+          <span className="text-ink-subtle">/hr</span>
+        </div>
+
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-line bg-canvas-card px-2.5 py-1.5 text-xs font-medium text-ink">
+          <input
+            type="checkbox"
+            checked={availableOnly}
+            onChange={(e) => setAvailableOnly(e.target.checked)}
+            className="h-3.5 w-3.5 rounded border-line text-accent focus:ring-accent"
+          />
+          <span>Available only</span>
+        </label>
+
+        <div className="ml-auto flex items-center gap-2">
+          <span className="text-ink-subtle">Sort by:</span>
           <select
-            aria-label="Filter by bay classification"
-            value={parkingType}
-            onChange={(e) => setParkingType(e.target.value as "" | ParkingType)}
-            className="rounded border border-line bg-canvas-card px-2.5 py-1.5 text-xs text-ink font-mono focus:border-accent focus:outline-none"
+            aria-label="Sort listings"
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            className="rounded-md border border-line bg-canvas-card px-2.5 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none"
           >
-            {PARKING_TYPES.map((t) => (
-              <option key={t.label} value={t.value}>
-                {t.label}
-              </option>
-            ))}
+            <option value="relevance">Recommended</option>
+            <option value="price_asc">Price: Low to high</option>
+            <option value="price_desc">Price: High to low</option>
+            <option value="newest">Newest</option>
           </select>
-
-          <div className="flex items-center gap-1.5 rounded border border-line bg-canvas-card px-2.5 py-1">
-            <span className="text-ink-subtle">MAX TARIFF:</span>
-            <span className="text-accent font-semibold">₹</span>
-            <input
-              aria-label="Maximum hourly price in INR"
-              type="number"
-              min="10"
-              step="10"
-              value={maxPriceInr}
-              onChange={(e) => setMaxPriceInr(e.target.value)}
-              placeholder="Any"
-              className="w-16 bg-transparent text-xs text-ink font-mono focus:outline-none"
-            />
-            <span className="text-[10px] text-ink-subtle">/HR</span>
-          </div>
-
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded border border-line bg-canvas-card px-2.5 py-1.5 text-xs text-ink">
-            <input
-              type="checkbox"
-              checked={availableOnly}
-              onChange={(e) => setAvailableOnly(e.target.checked)}
-              className="h-3.5 w-3.5 rounded border-line text-accent focus:ring-accent"
-            />
-            <span className="text-emerald-400">READY SLOTS ONLY</span>
-          </label>
-
-          <div className="ml-auto flex items-center gap-2">
-            <span className="text-ink-subtle">SORT:</span>
-            <select
-              aria-label="Sort listings"
-              value={sort}
-              onChange={(e) => setSort(e.target.value)}
-              className="rounded border border-line bg-canvas-card px-2.5 py-1.5 text-xs text-ink font-mono focus:border-accent focus:outline-none"
-            >
-              <option value="relevance">RELEVANCE RANK</option>
-              <option value="price_asc">TARIFF: LOW &rarr; HIGH</option>
-              <option value="price_desc">TARIFF: HIGH &rarr; LOW</option>
-              <option value="newest">NEWEST DEPLOYMENT</option>
-            </select>
-          </div>
         </div>
-      </form>
+      </div>
 
-      {error && (
-        <div className="mt-6 rounded-lg border border-red-500/40 bg-red-950/40 p-4 font-mono text-xs text-red-300">
-          [!] QUERY_EXCEPTION: {error}
-        </div>
-      )}
-
-      {/* Grid Results */}
+      {/* Results */}
       {loading ? (
-        <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
-          {[1, 2, 3, 4].map((n) => (
-            <div key={n} className="card h-52 animate-pulse border-line/50 p-6">
-              <div className="flex justify-between">
-                <div className="h-4 w-1/3 rounded bg-line" />
-                <div className="h-4 w-1/5 rounded bg-line" />
-              </div>
-              <div className="mt-4 h-6 w-3/4 rounded bg-line" />
-              <div className="mt-2 h-4 w-1/2 rounded bg-line" />
-              <div className="mt-8 h-8 w-full rounded bg-line" />
+        <div className="mt-6 space-y-4">
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="card h-44 animate-pulse bg-white p-6">
+              <div className="h-4 w-1/4 rounded bg-canvas-subtle" />
+              <div className="mt-4 h-6 w-1/2 rounded bg-canvas-subtle" />
+              <div className="mt-2 h-4 w-1/3 rounded bg-canvas-subtle" />
             </div>
           ))}
         </div>
       ) : listings.length === 0 ? (
-        <div className="card mt-8 border-line-strong p-12 text-center">
-          <Filter className="mx-auto h-8 w-8 text-ink-subtle" />
-          <h2 className="mt-3 font-mono text-base font-semibold text-ink">
-            ZERO NODES MATCHED SPECIFIED PARAMETERS
+        <div className="card mt-8 p-12 text-center">
+          <h2 className="text-lg font-bold text-ink">
+            No parking spaces match your filters
           </h2>
-          <p className="mt-1.5 text-xs text-ink-muted font-mono">
-            Expand sector range or relax tariff boundaries to discover open parking nodes.
+          <p className="mt-1.5 text-sm text-ink-muted">
+            Try clearing your filters or searching a broader neighborhood.
           </p>
           <button
             type="button"
@@ -406,102 +322,17 @@ export function SearchPage() {
             }}
             className="btn-secondary mt-5"
           >
-            RESET TELEMETRY FILTERS
+            Reset filters
           </button>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-5">
           {listings.map((item) => (
-            <article
+            <ListingCard
               key={item.id}
-              className={`card flex flex-col justify-between border transition-all duration-150 hover:shadow-hud ${
-                item.availableForWindow
-                  ? "border-line-strong hover:border-accent/60 bg-surface/90"
-                  : "border-line/50 bg-canvas-card/60 opacity-80"
-              }`}
-            >
-              <div>
-                {/* Header telemetry info */}
-                <div className="flex items-start justify-between gap-3 border-b border-line/60 pb-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="telemetry-pill bg-canvas text-accent border-accent/30">
-                      <Layers className="h-3 w-3" />
-                      {parkingTypeLabel(item.parkingType)}
-                    </span>
-                    {item.isSample && (
-                      <span className="telemetry-pill bg-canvas text-ink-subtle">
-                        SIMULATION NODE
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="text-right shrink-0">
-                    <div className="font-mono text-lg font-bold text-ink">
-                      {formatInrFromPaise(item.pricePerHourPaise)}
-                      <span className="text-[11px] font-normal text-ink-subtle">/hr</span>
-                    </div>
-                    {item.estimatedTotalPaise && item.durationMinutes ? (
-                      <div className="font-mono text-[11px] text-accent font-medium">
-                        EST: {formatInrFromPaise(item.estimatedTotalPaise)} ({formatDuration(item.durationMinutes)})
-                      </div>
-                    ) : null}
-                  </div>
-                </div>
-
-                {/* Listing content */}
-                <h2 className="mt-3 text-base font-bold text-ink font-sans tracking-tight">
-                  {item.title}
-                </h2>
-
-                <p className="mt-2 flex items-center gap-1.5 text-xs text-ink-muted">
-                  <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" />
-                  <span>
-                    {item.area}, {item.city} &middot; <span className="font-mono text-ink-subtle">{item.addressLine}</span>
-                  </span>
-                </p>
-
-                <p className="mt-1.5 flex items-center gap-1.5 font-mono text-[11px] text-ink-subtle">
-                  <Clock className="h-3 w-3 shrink-0 text-ink-subtle" />
-                  <span>HOURS: {formatOperatingHours(item.availableFromHour, item.availableToHour)}</span>
-                </p>
-
-                {item.vehicleCompatibility && (
-                  <p className="mt-2 rounded border border-line/40 bg-canvas/60 px-2.5 py-1 text-[11px] font-mono text-ink-muted">
-                    COMPATIBILITY: {item.vehicleCompatibility}
-                  </p>
-                )}
-              </div>
-
-              {/* Status footer with action */}
-              <div className="mt-5 flex items-center justify-between gap-3 border-t border-line/60 pt-4">
-                {item.availableForWindow ? (
-                  <span className="flex items-center gap-1.5 font-mono text-xs font-semibold text-emerald-400">
-                    <span className="relative flex h-2 w-2">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
-                    </span>
-                    AVAILABLE FOR WINDOW
-                  </span>
-                ) : (
-                  <span className="flex items-center gap-1.5 font-mono text-xs font-medium text-amber-400">
-                    <span className="h-2 w-2 rounded-full bg-amber-500" />
-                    {item.unavailableReason || "SLOT CONFLICT"}
-                  </span>
-                )}
-
-                <Link
-                  to={buildDetailsHref(item.id)}
-                  className={
-                    item.availableForWindow
-                      ? "btn-primary py-2 px-3.5"
-                      : "btn-secondary py-2 px-3.5"
-                  }
-                >
-                  <span>{item.availableForWindow ? "LOCK & BOOK" : "INSPECT"}</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            </article>
+              listing={item}
+              detailsHref={buildDetailsHref(item.id)}
+            />
           ))}
         </div>
       )}

@@ -91,16 +91,16 @@ export function AdminDashboardPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 font-mono text-xs">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 text-sm">
       {/* Admin header */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6">
         <div>
           <div className="flex items-center gap-2 text-xs text-accent uppercase">
             <Shield className="h-4 w-4" />
-            <span>PLATFORM SUPERADMIN TERMINAL</span>
+            <span>Platform Administration</span>
           </div>
           <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-ink sm:text-3xl font-sans">
-            System Overseer Console
+            Admin Console
           </h1>
           <p className="mt-1 text-ink-muted">
             Platform-wide governance: listing moderation, financial records, and account permissions
@@ -113,24 +113,24 @@ export function AdminDashboardPage() {
           className="btn-secondary py-2 px-3 text-xs"
         >
           <RefreshCw className="h-3.5 w-3.5 text-accent" />
-          <span>SYNC TELEMETRY</span>
+          <span>Refresh</span>
         </button>
       </div>
 
       {notice && (
-        <div className="mt-5 rounded border border-emerald-500/40 bg-emerald-950/40 p-3.5 text-emerald-300">
+        <div className="mt-5 rounded border border-emerald-200 bg-emerald-50 p-3.5 text-emerald-800">
           [+] {notice}
         </div>
       )}
 
       {error && (
-        <div className="mt-5 rounded border border-red-500/40 bg-red-950/40 p-3.5 text-red-300">
+        <div className="mt-5 rounded border border-red-200 bg-red-50 p-3.5 text-red-700">
           [!] {error}
         </div>
       )}
 
       {/* Tabs */}
-      <div className="mt-6 flex gap-2 border-b border-line font-mono text-xs">
+      <div className="mt-6 flex gap-2 border-b border-line text-sm">
         <button
           type="button"
           onClick={() => setTab("listings")}
@@ -185,14 +185,14 @@ export function AdminDashboardPage() {
                   <span
                     className={`telemetry-pill ${
                       item.isApproved
-                        ? "border-emerald-500/40 bg-emerald-950/40 text-emerald-400"
-                        : "border-red-500/40 bg-red-950/40 text-red-400"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                        : "border-red-200 bg-red-50 text-red-700"
                     }`}
                   >
                     {item.isApproved ? "APPROVED" : "SUSPENDED"}
                   </span>
                   {!item.isActive && (
-                    <span className="telemetry-pill border-slate-600 bg-slate-900 text-slate-400">
+                    <span className="telemetry-pill border-stone-200 bg-stone-100 text-stone-600">
                       OWNER PAUSED
                     </span>
                   )}
@@ -288,8 +288,8 @@ export function AdminDashboardPage() {
                   <span
                     className={`telemetry-pill ${
                       u.isActive
-                        ? "border-emerald-500/40 bg-emerald-950/40 text-emerald-400"
-                        : "border-red-500/40 bg-red-950/40 text-red-400"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                        : "border-red-200 bg-red-50 text-red-700"
                     }`}
                   >
                     {u.isActive ? "ACTIVE" : "DEACTIVATED"}

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Cpu, KeyRound, Lock, Mail } from "lucide-react";
+import { Lock } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 export function LoginPage() {
@@ -32,34 +32,32 @@ export function LoginPage() {
         navigate("/search", { replace: true });
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Authentication denied.");
+      setError(err instanceof Error ? err.message : "Could not sign in.");
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 py-16 sm:px-6 font-mono text-xs">
-      <div className="card border-line-strong bg-canvas-panel/95 p-6 shadow-terminal sm:p-8">
-        <div className="flex items-center gap-2 text-accent">
-          <Cpu className="h-4 w-4" />
-          <span className="font-semibold uppercase tracking-wider">SESSION ACCESS GATEWAY</span>
-        </div>
-        <h1 className="mt-2 text-xl font-bold tracking-tight text-ink font-sans">
-          Sign In to ParkPilot
+    <div className="mx-auto max-w-md px-4 py-16 sm:px-6">
+      <div className="card p-6 sm:p-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+          Account Access
+        </p>
+        <h1 className="mt-1.5 font-display text-2xl font-medium tracking-tight text-ink">
+          Sign in to ParkPilot
         </h1>
-        <p className="mt-1 text-ink-muted">
-          Provide credentials to access reservations, bay allocation controls, and profile data.
+        <p className="mt-1 text-sm text-ink-muted">
+          Access your reservations, entry passes, and host listings.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
             <label
               htmlFor="login-email"
-              className="mb-1.5 flex items-center gap-1.5 font-medium text-ink-muted"
+              className="mb-1.5 block text-xs font-semibold text-ink-muted"
             >
-              <Mail className="h-3 w-3 text-accent" />
-              <span>USER IDENTITY (EMAIL)</span>
+              Email address
             </label>
             <input
               id="login-email"
@@ -68,7 +66,7 @@ export function LoginPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="operator@parkpilot.local"
+              placeholder="you@example.com"
               className="input-field"
             />
           </div>
@@ -76,10 +74,9 @@ export function LoginPage() {
           <div>
             <label
               htmlFor="login-password"
-              className="mb-1.5 flex items-center gap-1.5 font-medium text-ink-muted"
+              className="mb-1.5 block text-xs font-semibold text-ink-muted"
             >
-              <KeyRound className="h-3 w-3 text-accent" />
-              <span>SECURITY PASSPHRASE</span>
+              Password
             </label>
             <input
               id="login-password"
@@ -88,34 +85,34 @@ export function LoginPage() {
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••••••"
+              placeholder="••••••••"
               className="input-field"
             />
           </div>
 
           {error && (
-            <div className="rounded border border-red-500/40 bg-red-950/40 p-3 text-red-300">
-              [!] {error}
+            <div className="rounded-md border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700">
+              {error}
             </div>
           )}
 
-          <button type="submit" disabled={submitting} className="btn-primary w-full py-3">
+          <button type="submit" disabled={submitting} className="btn-primary w-full py-2.5">
             <Lock className="h-3.5 w-3.5" />
-            <span>{submitting ? "VERIFYING IDENTITY..." : "AUTHORIZE SESSION"}</span>
+            <span>{submitting ? "Signing in..." : "Sign in"}</span>
           </button>
         </form>
 
-        <div className="mt-6 border-t border-line/60 pt-4 text-center text-ink-muted">
-          New terminal user?{" "}
+        <div className="mt-6 border-t border-line pt-4 text-center text-sm text-ink-muted">
+          New to ParkPilot?{" "}
           <Link
             to={
               redirect
                 ? `/signup?redirect=${encodeURIComponent(redirect)}`
                 : "/signup"
             }
-            className="text-accent hover:underline font-semibold"
+            className="font-semibold text-accent hover:underline"
           >
-            Create account
+            Create an account
           </Link>
         </div>
       </div>

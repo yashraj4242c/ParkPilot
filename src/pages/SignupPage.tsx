@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Cpu, KeyRound, Lock, Mail, Phone, User as UserIcon } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 export function SignupPage() {
@@ -43,7 +42,7 @@ export function SignupPage() {
       }
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Registration rejected."
+        err instanceof Error ? err.message : "Could not create account."
       );
     } finally {
       setSubmitting(false);
@@ -51,46 +50,51 @@ export function SignupPage() {
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 py-16 sm:px-6 font-mono text-xs">
-      <div className="card border-line-strong bg-canvas-panel/95 p-6 shadow-terminal sm:p-8">
-        <div className="flex items-center gap-2 text-accent">
-          <Cpu className="h-4 w-4" />
-          <span className="font-semibold uppercase tracking-wider">NEW IDENTITY ONBOARDING</span>
-        </div>
-        <h1 className="mt-2 text-xl font-bold tracking-tight text-ink font-sans">
-          Register on ParkPilot
+    <div className="mx-auto max-w-md px-4 py-16 sm:px-6">
+      <div className="card p-6 sm:p-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+          Get Started
+        </p>
+        <h1 className="mt-1.5 font-display text-2xl font-medium tracking-tight text-ink">
+          Create your ParkPilot account
         </h1>
-        <p className="mt-1 text-ink-muted">
-          Select role clearance: Driver to book bays or Host to monetize parking assets.
+        <p className="mt-1 text-sm text-ink-muted">
+          Choose whether you&apos;re booking parking or listing a space.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <span className="mb-2 block text-ink-muted font-medium">CLEARANCE ROLE</span>
+            <span className="mb-2 block text-xs font-semibold text-ink-muted">
+              Account type
+            </span>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setRole("DRIVER")}
-                className={`rounded border p-2.5 text-left transition-colors ${
+                className={`rounded-md border p-3 text-left transition-colors ${
                   role === "DRIVER"
-                    ? "border-accent bg-accent-soft text-accent font-bold"
-                    : "border-line bg-canvas text-ink-muted hover:text-ink"
+                    ? "border-accent bg-accent-soft text-accent"
+                    : "border-line bg-white text-ink-muted hover:border-line-strong"
                 }`}
               >
-                <div>DRIVER</div>
-                <div className="text-[10px] text-ink-subtle font-normal mt-0.5">Search &amp; reserve bays</div>
+                <div className="text-sm font-bold text-ink">Driver</div>
+                <div className="mt-0.5 text-xs text-ink-subtle">
+                  Find and reserve parking
+                </div>
               </button>
               <button
                 type="button"
                 onClick={() => setRole("OWNER")}
-                className={`rounded border p-2.5 text-left transition-colors ${
+                className={`rounded-md border p-3 text-left transition-colors ${
                   role === "OWNER"
-                    ? "border-accent bg-accent-soft text-accent font-bold"
-                    : "border-line bg-canvas text-ink-muted hover:text-ink"
+                    ? "border-accent bg-accent-soft text-accent"
+                    : "border-line bg-white text-ink-muted hover:border-line-strong"
                 }`}
               >
-                <div>BAY OPERATOR</div>
-                <div className="text-[10px] text-ink-subtle font-normal mt-0.5">List &amp; monetize spaces</div>
+                <div className="text-sm font-bold text-ink">Parking host</div>
+                <div className="mt-0.5 text-xs text-ink-subtle">
+                  List and manage spaces
+                </div>
               </button>
             </div>
           </div>
@@ -98,10 +102,9 @@ export function SignupPage() {
           <div>
             <label
               htmlFor="signup-name"
-              className="mb-1.5 flex items-center gap-1.5 font-medium text-ink-muted"
+              className="mb-1.5 block text-xs font-semibold text-ink-muted"
             >
-              <UserIcon className="h-3 w-3 text-accent" />
-              <span>FULL NAME / OPERATOR ENTITY</span>
+              Full name
             </label>
             <input
               id="signup-name"
@@ -118,10 +121,9 @@ export function SignupPage() {
           <div>
             <label
               htmlFor="signup-email"
-              className="mb-1.5 flex items-center gap-1.5 font-medium text-ink-muted"
+              className="mb-1.5 block text-xs font-semibold text-ink-muted"
             >
-              <Mail className="h-3 w-3 text-accent" />
-              <span>EMAIL ADDRESS</span>
+              Email address
             </label>
             <input
               id="signup-email"
@@ -130,7 +132,7 @@ export function SignupPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="user@example.com"
+              placeholder="you@example.com"
               className="input-field"
             />
           </div>
@@ -138,10 +140,9 @@ export function SignupPage() {
           <div>
             <label
               htmlFor="signup-phone"
-              className="mb-1.5 flex items-center gap-1.5 font-medium text-ink-muted"
+              className="mb-1.5 block text-xs font-semibold text-ink-muted"
             >
-              <Phone className="h-3 w-3 text-accent" />
-              <span>CONTACT TELEPHONE (OPTIONAL)</span>
+              Phone number (optional)
             </label>
             <input
               id="signup-phone"
@@ -156,10 +157,9 @@ export function SignupPage() {
           <div>
             <label
               htmlFor="signup-password"
-              className="mb-1.5 flex items-center gap-1.5 font-medium text-ink-muted"
+              className="mb-1.5 block text-xs font-semibold text-ink-muted"
             >
-              <KeyRound className="h-3 w-3 text-accent" />
-              <span>PASSPHRASE (&ge; 8 CHARACTERS)</span>
+              Password (minimum 8 characters)
             </label>
             <input
               id="signup-password"
@@ -169,27 +169,26 @@ export function SignupPage() {
               autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••••••"
+              placeholder="••••••••"
               className="input-field"
             />
           </div>
 
           {error && (
-            <div className="rounded border border-red-500/40 bg-red-950/40 p-3 text-red-300">
-              [!] {error}
+            <div className="rounded-md border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700">
+              {error}
             </div>
           )}
 
-          <button type="submit" disabled={submitting} className="btn-primary w-full py-3">
-            <Lock className="h-3.5 w-3.5" />
-            <span>{submitting ? "CREATING CLEARANCE..." : "INITIALIZE ACCOUNT"}</span>
+          <button type="submit" disabled={submitting} className="btn-primary w-full py-2.5">
+            {submitting ? "Creating account..." : "Create account"}
           </button>
         </form>
 
-        <div className="mt-6 border-t border-line/60 pt-4 text-center text-ink-muted">
-          Existing clearance?{" "}
-          <Link to="/login" className="text-accent hover:underline font-semibold">
-            Sign In
+        <div className="mt-6 border-t border-line pt-4 text-center text-sm text-ink-muted">
+          Already have an account?{" "}
+          <Link to="/login" className="font-semibold text-accent hover:underline">
+            Sign in
           </Link>
         </div>
       </div>

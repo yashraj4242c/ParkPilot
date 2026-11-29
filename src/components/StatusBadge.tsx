@@ -2,38 +2,56 @@ import type { BookingStatus, PaymentStatus } from "../types";
 import { bookingStatusLabel, paymentStatusLabel } from "../lib/format";
 
 const bookingStyles: Record<BookingStatus, string> = {
-  CONFIRMED: "border-emerald-500/40 bg-emerald-950/40 text-emerald-400",
-  PENDING_PAYMENT: "border-amber-500/40 bg-amber-950/40 text-amber-300 animate-pulse",
-  CANCELLED: "border-slate-600 bg-slate-900/60 text-slate-400",
-  EXPIRED: "border-slate-700 bg-slate-950 text-slate-500",
+  CONFIRMED: "border-emerald-200 bg-emerald-50 text-emerald-800",
+  PENDING_PAYMENT: "border-amber-200 bg-amber-50 text-amber-800",
+  CANCELLED: "border-stone-200 bg-stone-100 text-stone-600",
+  EXPIRED: "border-stone-200 bg-stone-100 text-stone-500",
 };
 
 export function BookingStatusBadge({ status }: { status: BookingStatus }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider uppercase ${bookingStyles[status]}`}
+      className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-xs font-semibold ${bookingStyles[status]}`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${status === 'CONFIRMED' ? 'bg-emerald-400' : status === 'PENDING_PAYMENT' ? 'bg-amber-400' : 'bg-slate-500'}`} />
+      <span
+        className={`h-1.5 w-1.5 rounded-full ${
+          status === "CONFIRMED"
+            ? "bg-emerald-600"
+            : status === "PENDING_PAYMENT"
+              ? "bg-amber-600"
+              : "bg-stone-400"
+        }`}
+      />
       {bookingStatusLabel(status)}
     </span>
   );
 }
 
 const paymentStyles: Record<PaymentStatus, string> = {
-  SUCCEEDED: "border-emerald-500/40 bg-emerald-950/40 text-emerald-400",
-  PENDING: "border-amber-500/40 bg-amber-950/40 text-amber-300",
-  FAILED: "border-red-500/40 bg-red-950/40 text-red-400",
-  CANCELLED: "border-slate-700 bg-slate-900/60 text-slate-500",
-  REFUNDED: "border-sky-500/40 bg-sky-950/40 text-sky-400",
-  PARTIALLY_REFUNDED: "border-sky-500/40 bg-sky-950/40 text-sky-400",
+  SUCCEEDED: "border-emerald-200 bg-emerald-50 text-emerald-800",
+  PENDING: "border-amber-200 bg-amber-50 text-amber-800",
+  FAILED: "border-red-200 bg-red-50 text-red-700",
+  CANCELLED: "border-stone-200 bg-stone-100 text-stone-600",
+  REFUNDED: "border-sky-200 bg-sky-50 text-sky-800",
+  PARTIALLY_REFUNDED: "border-sky-200 bg-sky-50 text-sky-800",
 };
 
 export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider uppercase ${paymentStyles[status]}`}
+      className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-xs font-semibold ${paymentStyles[status]}`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${status === 'SUCCEEDED' ? 'bg-emerald-400' : status === 'PENDING' ? 'bg-amber-400' : status === 'REFUNDED' ? 'bg-sky-400' : 'bg-red-400'}`} />
+      <span
+        className={`h-1.5 w-1.5 rounded-full ${
+          status === "SUCCEEDED"
+            ? "bg-emerald-600"
+            : status === "PENDING"
+              ? "bg-amber-600"
+              : status === "REFUNDED" || status === "PARTIALLY_REFUNDED"
+                ? "bg-sky-600"
+                : "bg-red-600"
+        }`}
+      />
       {paymentStatusLabel(status)}
     </span>
   );
