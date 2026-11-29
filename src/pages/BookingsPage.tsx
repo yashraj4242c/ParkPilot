@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { motion } from "motion/react";
 import { Calendar, MapPin, RefreshCw } from "lucide-react";
 import { apiRequest } from "../lib/api";
 import { getClientFallbackBookings } from "../lib/clientFallback";
@@ -89,24 +90,38 @@ export function BookingsPage() {
         <button
           type="button"
           onClick={() => setTab("upcoming")}
-          className={`border-b-2 pb-3 font-semibold transition-colors ${
+          className={`relative pb-3 font-semibold transition-colors ${
             tab === "upcoming"
-              ? "border-accent text-accent"
-              : "border-transparent text-ink-muted hover:text-ink"
+              ? "text-accent"
+              : "text-ink-muted hover:text-ink"
           }`}
         >
           Upcoming ({upcoming.length})
+          {tab === "upcoming" && (
+            <motion.span
+              layoutId="bookings-tab-underline"
+              transition={{ type: "spring", stiffness: 420, damping: 32 }}
+              className="absolute bottom-0 left-0 right-0 h-0.5 bg-accent"
+            />
+          )}
         </button>
         <button
           type="button"
           onClick={() => setTab("past")}
-          className={`border-b-2 pb-3 font-semibold transition-colors ${
+          className={`relative pb-3 font-semibold transition-colors ${
             tab === "past"
-              ? "border-accent text-accent"
-              : "border-transparent text-ink-muted hover:text-ink"
+              ? "text-accent"
+              : "text-ink-muted hover:text-ink"
           }`}
         >
           Past &amp; cancelled ({past.length})
+          {tab === "past" && (
+            <motion.span
+              layoutId="bookings-tab-underline"
+              transition={{ type: "spring", stiffness: 420, damping: 32 }}
+              className="absolute bottom-0 left-0 right-0 h-0.5 bg-accent"
+            />
+          )}
         </button>
       </div>
 
@@ -139,9 +154,13 @@ export function BookingsPage() {
         </div>
       ) : (
         <div className="mt-6 space-y-4">
-          {visible.map((booking) => (
-            <article
+          {visible.map((booking, idx) => (
+            <motion.article
               key={booking.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: idx * 0.05, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -2 }}
               className="card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
             >
               <div>
@@ -188,7 +207,7 @@ export function BookingsPage() {
                     : "View details"}
                 </Link>
               </div>
-            </article>
+            </motion.article>
           ))}
         </div>
       )}
