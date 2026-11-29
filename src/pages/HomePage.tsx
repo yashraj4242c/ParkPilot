@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { animate, scroll } from "motion";
 import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { getDefaultSearchWindow } from "../lib/format";
@@ -72,6 +73,37 @@ export function HomePage() {
   const [error, setError] = useState<string | null>(null);
   const [heroImgError, setHeroImgError] = useState(false);
 
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
+  const heroMediaRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const cleanups: Array<() => void> = [];
+
+    if (progressBarRef.current) {
+      cleanups.push(
+        scroll(
+          animate(progressBarRef.current, { scaleX: [0, 1] }, { ease: "linear" })
+        )
+      );
+    }
+
+    if (heroMediaRef.current) {
+      cleanups.push(
+        scroll(
+          animate(heroMediaRef.current, { y: [0, -24] }, { ease: "linear" }),
+          {
+            target: heroMediaRef.current,
+            offset: ["start start", "end start"],
+          }
+        )
+      );
+    }
+
+    return () => {
+      cleanups.forEach((stop) => stop());
+    };
+  }, []);
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -107,6 +139,13 @@ export function HomePage() {
 
   return (
     <div>
+      {/* Subtle top scroll progress line */}
+      <div
+        ref={progressBarRef}
+        className="fixed top-16 left-0 right-0 z-30 h-[2px] origin-left bg-accent/80"
+        style={{ transform: "scaleX(0)" }}
+      />
+
       {/* Editorial Hero */}
       <section className="mx-auto max-w-7xl px-4 pt-12 pb-16 sm:px-6 lg:pt-16 lg:pb-24">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
@@ -132,6 +171,7 @@ export function HomePage() {
           </motion.div>
 
           <motion.div
+            ref={heroMediaRef}
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.55, delay: 0.1, ease: EASE }}
