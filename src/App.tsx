@@ -1,3 +1,4 @@
+import React from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { Navbar } from "./components/Navbar";
@@ -16,6 +17,44 @@ import { OwnerDashboardPage } from "./pages/OwnerDashboardPage";
 import { AdminDashboardPage } from "./pages/AdminDashboardPage";
 import { PolicyPage } from "./pages/PolicyPage";
 
+class AppErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean; message: string }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, message: "" };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, message: error.message || "Unexpected UI error." };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="mx-auto max-w-xl px-4 py-16 font-mono text-xs text-ink">
+          <div className="card border-red-500/40 p-6">
+            <div className="font-bold text-red-400">TELEMETRY VIEW RECOVERED</div>
+            <p className="mt-2 text-ink-muted">{this.state.message}</p>
+            <button
+              type="button"
+              onClick={() => {
+                this.setState({ hasError: false, message: "" });
+                window.location.href = "/search";
+              }}
+              className="btn-primary mt-4"
+            >
+              RETURN TO TERMINAL SEARCH
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export function App() {
   return (
     <AuthProvider>
@@ -23,7 +62,8 @@ export function App() {
         <div className="flex min-h-screen flex-col bg-canvas text-ink">
           <Navbar />
           <main className="flex-1">
-            <Routes>
+            <AppErrorBoundary>
+              <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/search" element={<SearchPage />} />
               <Route path="/listings/:id" element={<ListingDetailsPage />} />
@@ -75,6 +115,7 @@ export function App() {
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </AppErrorBoundary>
           </main>
           <Footer />
         </div>

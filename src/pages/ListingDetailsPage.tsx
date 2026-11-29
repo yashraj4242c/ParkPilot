@@ -81,7 +81,7 @@ export function ListingDetailsPage() {
         policy: CancellationPolicy;
       }>(`/api/listings/${id}`);
       setListing(data.listing);
-      setReservedSlots(data.upcomingReservedSlots);
+      setReservedSlots(data.upcomingReservedSlots ?? []);
       setPolicy(data.policy);
     } catch {
       // API unavailable on deployed Vercel without DB — use client-side fallback catalog
