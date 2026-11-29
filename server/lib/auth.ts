@@ -3,11 +3,14 @@ import jwt from "jsonwebtoken";
 import type { UserRole } from "@prisma/client";
 import { config } from "../config.js";
 import { prisma } from "./prisma.js";
-import { AppError } from "./errors.js";
+import { AppError, isDatabaseUnavailableError } from "./errors.js";
 
 export interface AuthTokenPayload {
   sub: string;
   role: UserRole;
+  email?: string;
+  name?: string;
+  phone?: string | null;
 }
 
 export interface AuthenticatedUser {
@@ -44,7 +47,15 @@ export function verifyAuthToken(token: string): AuthTokenPayload | null {
         decoded.role === "OWNER" ||
         decoded.role === "ADMIN")
     ) {
-      return { sub: decoded.sub, role: decoded.role };
+      return {
+        sub: decoded.sub,
+        role: decoded.role,
+        ...(typeof decoded.email === "string" ? { email: decoded.email } : {}),
+        ...(typeof decoded.name === "string" ? { name: decoded.name } : {}),
+        ...(decoded.phone !== undefined
+          ? { phone: typeof decoded.phone === "string" ? decoded.phone : null }
+          : {}),
+      };
     }
     return null;
   } catch {
@@ -84,23 +95,37 @@ async function resolveUserFromRequest(
     return null;
   }
 
-  const user = await prisma.user.findUnique({
-    where: { id: payload.sub },
-    select: {
-      id: true,
-      email: true,
-      name: true,
-      phone: true,
-      role: true,
-      isActive: true,
-    },
-  });
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: payload.sub },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        phone: true,
+        role: true,
+        isActive: true,
+      },
+    });
 
-  if (!user || !user.isActive) {
-    return null;
+    if (!user || !user.isActive) {
+      return null;
+    }
+
+    return user;
+  } catch (err) {
+    if (isDatabaseUnavailableError(err) && payload.email) {
+      return {
+        id: payload.sub,
+        email: payload.email,
+        name: payload.name || payload.email.split("@")[0],
+        phone: payload.phone ?? null,
+        role: payload.role,
+        isActive: true,
+      };
+    }
+    throw err;
   }
-
-  return user;
 }
 
 export async function optionalAuth(

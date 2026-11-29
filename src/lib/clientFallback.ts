@@ -1,4 +1,4 @@
-import type { ParkingListing, ParkingType } from "../types";
+import type { BookingRecord, ParkingListing, ParkingType, User } from "../types";
 
 export const CLIENT_FALLBACK_LISTINGS: ParkingListing[] = [
   {
@@ -187,7 +187,8 @@ export function searchClientFallbackListings(params: {
   availableOnly?: boolean;
   sort?: string;
 }): ParkingListing[] {
-  const filtered = CLIENT_FALLBACK_LISTINGS.filter((item) => {
+  const allListings = [...getStoredOwnerListings(), ...CLIENT_FALLBACK_LISTINGS];
+  const filtered = allListings.filter((item) => {
     if (params.parkingType && item.parkingType !== params.parkingType) return false;
     if (params.maxPricePaise && item.pricePerHourPaise > params.maxPricePaise)
       return false;
@@ -229,5 +230,210 @@ export function searchClientFallbackListings(params: {
 }
 
 export function getClientFallbackListing(id: string): ParkingListing | undefined {
-  return CLIENT_FALLBACK_LISTINGS.find((l) => l.id === id);
+  return [...getStoredOwnerListings(), ...CLIENT_FALLBACK_LISTINGS].find(
+    (l) => l.id === id
+  );
+}
+
+const BOOKINGS_STORAGE_KEY = "parkpilot_fallback_bookings_v1";
+const OWNER_LISTINGS_STORAGE_KEY = "parkpilot_fallback_owner_listings_v1";
+
+function readJsonStorage<T>(key: string, fallback: T): T {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJsonStorage<T>(key: string, value: T): void {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function getStoredOwnerListings(): ParkingListing[] {
+  return readJsonStorage<ParkingListing[]>(OWNER_LISTINGS_STORAGE_KEY, []);
+}
+
+export function getClientFallbackOwnerListings(): ParkingListing[] {
+  const stored = getStoredOwnerListings();
+  return stored.length > 0 ? stored : CLIENT_FALLBACK_LISTINGS.slice(0, 2);
+}
+
+export function createClientFallbackOwnerListing(
+  input: Omit<ParkingListing, "id" | "currency" | "isActive" | "isApproved" | "isSample">
+): ParkingListing {
+  const created: ParkingListing = {
+    ...input,
+    id: `local-bay-${Date.now()}`,
+    currency: "INR",
+    isActive: true,
+    isApproved: true,
+    isSample: false,
+    _count: { bookings: 0 },
+  };
+  const next = [created, ...getStoredOwnerListings()];
+  writeJsonStorage(OWNER_LISTINGS_STORAGE_KEY, next);
+  return created;
+}
+
+export function getClientFallbackBookings(): BookingRecord[] {
+  return readJsonStorage<BookingRecord[]>(BOOKINGS_STORAGE_KEY, []);
+}
+
+export function getClientFallbackBookingById(id: string): BookingRecord | undefined {
+  return getClientFallbackBookings().find((b) => b.id === id);
+}
+
+export function createClientFallbackBooking(params: {
+  listing: ParkingListing;
+  user: User;
+  startTime: string;
+  endTime: string;
+  vehicleNumber?: string;
+  notes?: string;
+}): BookingRecord {
+  const start = new Date(params.startTime);
+  const end = new Date(params.endTime);
+  const durationMinutes = Math.max(
+    30,
+    Math.round((end.getTime() - start.getTime()) / 60000)
+  );
+  const billableHours = Math.ceil(durationMinutes / 60);
+  const totalAmountPaise = billableHours * params.listing.pricePerHourPaise;
+  const now = new Date();
+  const holdExpiresAt = new Date(now.getTime() + 15 * 60 * 1000).toISOString();
+  const id = `local-bk-${Date.now()}`;
+  const reference = `PP-${String(Date.now()).slice(-6)}`;
+
+  const record: BookingRecord = {
+    id,
+    reference,
+    listingId: params.listing.id,
+    driverId: params.user.id,
+    startTime: start.toISOString(),
+    endTime: end.toISOString(),
+    totalAmountPaise,
+    currency: "INR",
+    status: "PENDING_PAYMENT",
+    holdExpiresAt,
+    vehicleNumber: params.vehicleNumber || null,
+    notes: params.notes || null,
+    cancelledAt: null,
+    cancellationReason: null,
+    refundAmountPaise: null,
+    createdAt: now.toISOString(),
+    listing: {
+      id: params.listing.id,
+      ownerId: params.listing.ownerId,
+      title: params.listing.title,
+      addressLine: params.listing.addressLine,
+      area: params.listing.area,
+      city: params.listing.city,
+      parkingType: params.listing.parkingType,
+      instructions: params.listing.instructions,
+      pricePerHourPaise: params.listing.pricePerHourPaise,
+    },
+    driver: {
+      id: params.user.id,
+      name: params.user.name,
+      email: params.user.email,
+      phone: params.user.phone,
+    },
+    payment: {
+      id: `local-pay-${Date.now()}`,
+      provider: "DEV_TEST",
+      status: "PENDING",
+      amountPaise: totalAmountPaise,
+      refundedAmountPaise: 0,
+      paidAt: null,
+      refundedAt: null,
+    },
+    cancellationPreview: {
+      eligible: true,
+      refundAmountPaise: 0,
+      reason: "Unpaid hold can be released without fee.",
+    },
+  };
+
+  const all = [record, ...getClientFallbackBookings()];
+  writeJsonStorage(BOOKINGS_STORAGE_KEY, all);
+  return record;
+}
+
+export function confirmClientFallbackBooking(id: string): BookingRecord | undefined {
+  const all = getClientFallbackBookings();
+  const idx = all.findIndex((b) => b.id === id);
+  if (idx === -1) return undefined;
+
+  const nowIso = new Date().toISOString();
+  const existing = all[idx];
+  const updated: BookingRecord = {
+    ...existing,
+    status: "CONFIRMED",
+    holdExpiresAt: null,
+    payment: existing.payment
+      ? {
+          ...existing.payment,
+          status: "SUCCEEDED",
+          paidAt: nowIso,
+        }
+      : {
+          id: `local-pay-${Date.now()}`,
+          provider: "DEV_TEST",
+          status: "SUCCEEDED",
+          amountPaise: existing.totalAmountPaise,
+          refundedAmountPaise: 0,
+          paidAt: nowIso,
+          refundedAt: null,
+        },
+    cancellationPreview: {
+      eligible: true,
+      refundAmountPaise: existing.totalAmountPaise,
+      reason: "Eligible for 100% refund under free cancellation window.",
+    },
+  };
+
+  all[idx] = updated;
+  writeJsonStorage(BOOKINGS_STORAGE_KEY, all);
+  return updated;
+}
+
+export function cancelClientFallbackBooking(
+  id: string,
+  reason?: string
+): BookingRecord | undefined {
+  const all = getClientFallbackBookings();
+  const idx = all.findIndex((b) => b.id === id);
+  if (idx === -1) return undefined;
+
+  const nowIso = new Date().toISOString();
+  const existing = all[idx];
+  const wasPaid = existing.payment?.status === "SUCCEEDED";
+  const refundAmountPaise = wasPaid ? existing.totalAmountPaise : 0;
+
+  const updated: BookingRecord = {
+    ...existing,
+    status: "CANCELLED",
+    holdExpiresAt: null,
+    cancelledAt: nowIso,
+    cancellationReason: reason || "Cancelled by user",
+    refundAmountPaise,
+    payment: existing.payment
+      ? {
+          ...existing.payment,
+          status: wasPaid ? "REFUNDED" : "CANCELLED",
+          refundedAmountPaise: refundAmountPaise,
+          refundedAt: wasPaid ? nowIso : null,
+        }
+      : null,
+  };
+
+  all[idx] = updated;
+  writeJsonStorage(BOOKINGS_STORAGE_KEY, all);
+  return updated;
 }

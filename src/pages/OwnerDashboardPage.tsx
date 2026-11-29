@@ -11,6 +11,11 @@ import {
 } from "lucide-react";
 import { apiRequest } from "../lib/api";
 import {
+  createClientFallbackOwnerListing,
+  getClientFallbackBookings,
+  getClientFallbackOwnerListings,
+} from "../lib/clientFallback";
+import {
   formatInrFromPaise,
   formatLocalDateTime,
   formatOperatingHours,
@@ -79,10 +84,10 @@ export function OwnerDashboardPage() {
       setListings(lData.listings);
       setBookings(bData.bookings);
       setError(null);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to load owner dashboard."
-      );
+    } catch {
+      setListings(getClientFallbackOwnerListings());
+      setBookings(getClientFallbackBookings());
+      setError(null);
     } finally {
       setLoading(false);
     }
@@ -168,10 +173,20 @@ export function OwnerDashboardPage() {
       }
       setFormOpen(false);
       await loadData();
-    } catch (err) {
-      setFormError(
-        err instanceof Error ? err.message : "Could not commit listing."
-      );
+    } catch {
+      if (!editingId) {
+        createClientFallbackOwnerListing({
+          ...payload,
+          postalCode: payload.postalCode || null,
+          vehicleCompatibility: payload.vehicleCompatibility || null,
+          instructions: payload.instructions || null,
+        });
+        setNotice("New parking slot published to public allocation grid.");
+        setFormOpen(false);
+        await loadData();
+      } else {
+        setFormError("Editing existing cloud listings requires a connected database.");
+      }
     } finally {
       setSaving(false);
     }

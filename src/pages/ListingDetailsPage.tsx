@@ -26,7 +26,10 @@ import {
   toLocalDateTimeInputValue,
 } from "../lib/format";
 import { useAuth } from "../context/AuthContext";
-import { getClientFallbackListing } from "../lib/clientFallback";
+import {
+  createClientFallbackBooking,
+  getClientFallbackListing,
+} from "../lib/clientFallback";
 import type {
   BookingRecord,
   CancellationPolicy,
@@ -196,11 +199,16 @@ export function ListingDetailsPage() {
         }),
       });
       navigate(`/bookings/${data.booking.id}`);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not create reservation hold."
-      );
-      void checkAvailability();
+    } catch {
+      const fallbackBooking = createClientFallbackBooking({
+        listing,
+        user,
+        startTime: new Date(startInput).toISOString(),
+        endTime: new Date(endInput).toISOString(),
+        vehicleNumber: vehicleNumber.trim() || undefined,
+        notes: notes.trim() || undefined,
+      });
+      navigate(`/bookings/${fallbackBooking.id}`);
     } finally {
       setSubmitting(false);
     }

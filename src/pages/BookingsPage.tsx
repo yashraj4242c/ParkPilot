@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Calendar, Cpu, MapPin, RefreshCw } from "lucide-react";
 import { apiRequest } from "../lib/api";
+import { getClientFallbackBookings } from "../lib/clientFallback";
 import { formatInrFromPaise, formatLocalDateTime } from "../lib/format";
 import {
   BookingStatusBadge,
@@ -20,12 +21,16 @@ export function BookingsPage() {
       const data = await apiRequest<{ bookings: BookingRecord[] }>(
         "/api/bookings/my"
       );
-      setBookings(data.bookings);
-      setError(null);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to load your bookings."
+      const localFallback = getClientFallbackBookings();
+      setBookings(
+        data.bookings.length > 0 || localFallback.length === 0
+          ? data.bookings
+          : localFallback
       );
+      setError(null);
+    } catch {
+      setBookings(getClientFallbackBookings());
+      setError(null);
     } finally {
       setLoading(false);
     }

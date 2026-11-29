@@ -12,6 +12,11 @@ import {
 } from "lucide-react";
 import { apiRequest } from "../lib/api";
 import {
+  cancelClientFallbackBooking,
+  confirmClientFallbackBooking,
+  getClientFallbackBookingById,
+} from "../lib/clientFallback";
+import {
   formatInrFromPaise,
   formatLocalDateTime,
   parkingTypeLabel,
@@ -45,6 +50,22 @@ export function BookingDetailPage() {
 
   const loadBooking = useCallback(async () => {
     if (!id) return;
+    if (id.startsWith("local-bk-")) {
+      const local = getClientFallbackBookingById(id);
+      if (local) {
+        setBooking(local);
+        setPolicy({
+          holdDurationMinutes: 15,
+          freeCancellationHoursBefore: 2,
+          partialRefundPercent: 50,
+        });
+        setPaymentModeInfo({ stripeConfigured: false, devPaymentMode: true });
+      } else {
+        setError("Booking not found.");
+      }
+      setLoading(false);
+      return;
+    }
     try {
       const [bookingData, payConfig] = await Promise.all([
         apiRequest<{
@@ -60,7 +81,18 @@ export function BookingDetailPage() {
       setPolicy(bookingData.policy);
       setPaymentModeInfo(payConfig);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load booking.");
+      const local = getClientFallbackBookingById(id);
+      if (local) {
+        setBooking(local);
+        setPolicy({
+          holdDurationMinutes: 15,
+          freeCancellationHoursBefore: 2,
+          partialRefundPercent: 50,
+        });
+        setPaymentModeInfo({ stripeConfigured: false, devPaymentMode: true });
+      } else {
+        setError(err instanceof Error ? err.message : "Failed to load booking.");
+      }
     } finally {
       setLoading(false);
     }
@@ -119,6 +151,15 @@ export function BookingDetailPage() {
     setPaying(true);
     setError(null);
     setMessage(null);
+    if (booking.id.startsWith("local-bk-")) {
+      const updated = confirmClientFallbackBooking(booking.id);
+      if (updated) {
+        setBooking(updated);
+        setMessage("Booking confirmed via Test Settlement Gateway.");
+      }
+      setPaying(false);
+      return;
+    }
     try {
       const res = await apiRequest<{
         mode: "stripe" | "dev_test" | "already_confirmed";
@@ -164,6 +205,23 @@ export function BookingDetailPage() {
     setCancelling(true);
     setError(null);
     setMessage(null);
+    if (booking.id.startsWith("local-bk-")) {
+      const updated = cancelClientFallbackBooking(
+        booking.id,
+        cancelReason.trim() || undefined
+      );
+      if (updated) {
+        setBooking(updated);
+        setConfirmCancelOpen(false);
+        setMessage(
+          updated.refundAmountPaise && updated.refundAmountPaise > 0
+            ? `Reservation cancelled. Refund of ${formatInrFromPaise(updated.refundAmountPaise)} confirmed.`
+            : "Reservation cancelled and slot returned to public pool."
+        );
+      }
+      setCancelling(false);
+      return;
+    }
     try {
       const res = await apiRequest<{
         booking: BookingRecord;

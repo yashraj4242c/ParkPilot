@@ -29,6 +29,25 @@ export function asyncHandler(
   };
 }
 
+export function isDatabaseUnavailableError(err: unknown): boolean {
+  if (err instanceof Prisma.PrismaClientInitializationError) {
+    return true;
+  }
+  if (err instanceof Prisma.PrismaClientKnownRequestError) {
+    if (["P1000", "P1001", "P1002", "P1003", "P2021"].includes(err.code)) {
+      return true;
+    }
+  }
+  const message = err instanceof Error ? err.message : String(err);
+  return (
+    message.includes("Can't reach database server") ||
+    message.includes("Environment variable not found: DATABASE_URL") ||
+    message.includes("Error validating datasource") ||
+    message.includes("P1001") ||
+    message.includes("P1000")
+  );
+}
+
 export function isExclusionConstraintError(err: unknown): boolean {
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
     if (err.code === "P2004" || err.code === "P2010") {
