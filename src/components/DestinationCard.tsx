@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 
 interface DestinationCardProps {
@@ -6,6 +7,7 @@ interface DestinationCardProps {
   neighborhoods: string;
   imageUrl: string;
   onSelect: () => void;
+  index?: number;
 }
 
 export function DestinationCard({
@@ -13,14 +15,25 @@ export function DestinationCard({
   neighborhoods,
   imageUrl,
   onSelect,
+  index = 0,
 }: DestinationCardProps) {
   const [imgError, setImgError] = useState(false);
 
   return (
-    <button
+    <motion.button
       type="button"
       onClick={onSelect}
-      className="group flex flex-col overflow-hidden rounded-lg border border-line bg-white text-left transition-colors hover:border-line-strong"
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{
+        duration: 0.45,
+        delay: index * 0.06,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      whileHover={{ y: -3 }}
+      whileTap={{ scale: 0.99 }}
+      className="group flex flex-col overflow-hidden rounded-lg border border-line bg-white text-left transition-colors hover:border-line-strong hover:shadow-card"
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-canvas-subtle">
         {!imgError && (
@@ -45,6 +58,6 @@ export function DestinationCard({
           <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
         </div>
       </div>
-    </button>
+    </motion.button>
   );
 }

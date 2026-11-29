@@ -1,5 +1,6 @@
 import React from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { MotionConfig } from "motion/react";
 import { AuthProvider } from "./context/AuthContext";
 import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
@@ -57,7 +58,8 @@ class AppErrorBoundary extends React.Component<
 
 export function App() {
   return (
-    <AuthProvider>
+    <MotionConfig reducedMotion="user">
+      <AuthProvider>
       <BrowserRouter>
         <div className="flex min-h-screen flex-col bg-canvas text-ink">
           <Navbar />
@@ -121,6 +123,7 @@ export function App() {
         </div>
       </BrowserRouter>
     </AuthProvider>
+    </MotionConfig>
   );
 }
 

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { motion } from "motion/react";
 import { ArrowRight, Clock, MapPin } from "lucide-react";
 import type { ParkingListing, ParkingType } from "../types";
 import {
@@ -31,7 +32,13 @@ export function ListingCard({ listing, detailsHref }: ListingCardProps) {
   const [imgError, setImgError] = useState(false);
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-lg border border-line bg-white transition-colors hover:border-line-strong sm:flex-row">
+    <motion.article
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={{ y: -2 }}
+      className="group flex flex-col overflow-hidden rounded-lg border border-line bg-white transition-colors hover:border-line-strong hover:shadow-card sm:flex-row"
+    >
       <div className="relative h-48 w-full shrink-0 overflow-hidden bg-canvas-subtle sm:h-auto sm:w-52">
         {!imgError && (
           <img
@@ -110,6 +117,6 @@ export function ListingCard({ listing, detailsHref }: ListingCardProps) {
           </Link>
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }

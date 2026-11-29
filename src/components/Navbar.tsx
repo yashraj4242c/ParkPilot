@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
+import { AnimatePresence, motion } from "motion/react";
 import { LogOut, Menu, Shield, User as UserIcon, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
@@ -114,8 +115,15 @@ export function Navbar() {
         </button>
       </div>
 
-      {mobileOpen && (
-        <div className="border-t border-line bg-white px-4 py-4 md:hidden">
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden border-t border-line bg-white px-4 py-4 md:hidden"
+          >
           <div className="flex flex-col gap-1 text-sm font-medium">
             <Link
               to="/search"
@@ -199,8 +207,9 @@ export function Navbar() {
               )}
             </div>
           </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

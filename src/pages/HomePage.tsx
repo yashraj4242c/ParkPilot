@@ -1,10 +1,13 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { getDefaultSearchWindow } from "../lib/format";
 import { useAuth } from "../context/AuthContext";
 import { SearchPanel } from "../components/SearchPanel";
 import { DestinationCard } from "../components/DestinationCard";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 const DESTINATIONS = [
   {
@@ -107,7 +110,12 @@ export function HomePage() {
       {/* Editorial Hero */}
       <section className="mx-auto max-w-7xl px-4 pt-12 pb-16 sm:px-6 lg:pt-16 lg:pb-24">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: EASE }}
+            className="lg:col-span-7"
+          >
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
               Urban Parking Reservations
             </p>
@@ -121,9 +129,14 @@ export function HomePage() {
             <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
               Reserve verified garages, valet bays, and private driveways in advance—with transparent hourly rates and guaranteed space on arrival.
             </p>
-          </div>
+          </motion.div>
 
-          <div className="lg:col-span-5">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.55, delay: 0.1, ease: EASE }}
+            className="lg:col-span-5"
+          >
             <div className="overflow-hidden rounded-lg border border-line bg-canvas-subtle aspect-[4/3]">
               {!heroImgError && (
                 <img
@@ -134,11 +147,16 @@ export function HomePage() {
                 />
               )}
             </div>
-          </div>
+          </motion.div>
         </div>
 
         {/* Integrated Search Panel */}
-        <div className="mt-10 lg:mt-12">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.16, ease: EASE }}
+          className="mt-10 lg:mt-12"
+        >
           <SearchPanel
             location={location}
             onLocationChange={setLocation}
@@ -149,13 +167,19 @@ export function HomePage() {
             onSubmit={handleSearch}
             error={error}
           />
-        </div>
+        </motion.div>
       </section>
 
       {/* Popular Destinations */}
       <section className="border-t border-line bg-white py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.45, ease: EASE }}
+            className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
+          >
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
                 Popular Destinations
@@ -171,15 +195,16 @@ export function HomePage() {
               <span>Browse all locations</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
-          </div>
+          </motion.div>
 
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {DESTINATIONS.map((dest) => (
+            {DESTINATIONS.map((dest, idx) => (
               <DestinationCard
                 key={dest.city}
                 city={dest.city}
                 neighborhoods={dest.neighborhoods}
                 imageUrl={dest.image}
+                index={idx}
                 onSelect={() => quickSearch(dest.query)}
               />
             ))}
@@ -190,19 +215,33 @@ export function HomePage() {
       {/* How ParkPilot Works */}
       <section className="border-t border-line bg-canvas py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="max-w-xl">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.45, ease: EASE }}
+            className="max-w-xl"
+          >
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
               How ParkPilot Works
             </p>
             <h2 className="mt-2 font-display text-3xl font-medium tracking-tight text-ink">
               Three steps from search to arrival
             </h2>
-          </div>
+          </motion.div>
 
           <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
-            {STEPS.map((item) => (
-              <div
+            {STEPS.map((item, idx) => (
+              <motion.div
                 key={item.step}
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{
+                  duration: 0.45,
+                  delay: idx * 0.08,
+                  ease: EASE,
+                }}
                 className="border-t-2 border-line-strong pt-5"
               >
                 <div className="text-xs font-bold tracking-widest text-accent">
@@ -212,7 +251,7 @@ export function HomePage() {
                 <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                   {item.description}
                 </p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -221,7 +260,13 @@ export function HomePage() {
       {/* For Parking Hosts */}
       <section className="border-t border-line bg-white py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid grid-cols-1 items-center gap-8 rounded-lg border border-line bg-canvas p-8 sm:p-12 lg:grid-cols-12">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5, ease: EASE }}
+            className="grid grid-cols-1 items-center gap-8 rounded-lg border border-line bg-canvas p-8 sm:p-12 lg:grid-cols-12"
+          >
             <div className="lg:col-span-8">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
                 For Parking Hosts
@@ -242,7 +287,7 @@ export function HomePage() {
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
     </div>
